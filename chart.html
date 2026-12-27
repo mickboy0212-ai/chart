@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>看盤</title>
 <style>
-:root{--bg:#10141b;--panel:#171c25;--line:#29303c;--text:#d6dbe4;--dim:#8792a3;--accent:#5b9cf6;--up:#26a69a;--down:#ef5350}
+:root{color-scheme:dark;--bg:#10141b;--panel:#171c25;--line:#29303c;--text:#d6dbe4;--dim:#8792a3;--accent:#5b9cf6;--up:#26a69a;--down:#ef5350}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
@@ -21,19 +21,58 @@ button.on{background:#223a5c;border-color:var(--accent);color:#fff}
 #top button{padding:3px 8px}
 #symName{font-size:16px;font-weight:600;margin-right:6px}
 #status{margin-left:auto;color:var(--dim);font-size:12px}
-#main{flex:1;display:flex;min-height:0}
+#fl{position:absolute;z-index:5;align-items:center;gap:2px;padding:4px 6px;background:#0c0e12;border-radius:8px;box-shadow:0 3px 12px #000a;max-width:calc(100% - 8px);flex-wrap:wrap}
+#fl button{border:0;padding:4px 6px;line-height:0}
+#fl svg{width:26px;height:26px;fill:none;stroke:#c3cad6;stroke-width:1.3;stroke-linecap:round}
+#fl button.on svg{stroke:#fff}
+#fl text{font:9px "Segoe UI",sans-serif;fill:#c3cad6;stroke:none;text-anchor:middle}
+#fl .grip{cursor:grab;touch-action:none;line-height:0;padding:4px 2px}
+#fl .grip svg{width:12px;height:24px;stroke:#5d6778;stroke-width:2}
+#top button{padding-left:7px;padding-right:7px}
+#mid{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#bot,#rp{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap;font-size:12px}
+#rp{display:none;background:#1b2a44}#ranges{display:flex;gap:2px}#ranges button{border:0;padding:3px 7px}
+#bot input{padding:2px 6px}#bot button,#rp button,#rp select{padding:3px 9px}#clock{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}#rpT{font-variant-numeric:tabular-nums}
+#tools{overflow-y:auto;scrollbar-width:none;flex-shrink:0}
+#mt{position:absolute;z-index:5;display:none;align-items:center;gap:4px;padding:4px 6px;background:#0c0e12;border-radius:8px;box-shadow:0 3px 12px #000a;font-size:12px}
+#mt button,#mt select{border:0;padding:4px 7px;background:transparent}#mt select{background:#0c0e12}#mt input[type=color]{width:30px;height:24px;padding:1px}
+#mt .grip{cursor:grab;touch-action:none;line-height:0;padding:4px 2px}#mt svg{width:12px;height:24px;stroke:#5d6778;stroke-width:2;stroke-linecap:round;fill:none}
+#cm{position:fixed;z-index:20;display:none;flex-direction:column;background:#15181e;border:1px solid var(--line);border-radius:8px;padding:5px;box-shadow:0 8px 24px #000b;min-width:210px}
+#cm button{border:0;text-align:left;padding:7px 12px}
+#ask{color:var(--text);background:#15181e;border:1px solid var(--line);border-radius:10px;padding:18px}#ask form{display:grid;gap:12px;width:280px}#ask div{display:flex;justify-content:flex-end;gap:8px}
+.sr{display:grid;grid-template-columns:1fr 60px 62px;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums}.sr:hover{background:#1f2632}.sr span:nth-child(n+2){text-align:right}
+#pd{width:min(440px,96vw);max-height:92vh;padding:0;color:var(--text);background:#15181e;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #000b;overflow:hidden}
+#pd::backdrop{background:transparent}
+#pdF{display:flex;flex-direction:column;max-height:92vh}
+#pdH{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 6px;cursor:move;touch-action:none}
+#pdH h2{font-size:19px;margin:0}#pdX{border:0;font-size:17px}
+#pdN{display:flex;gap:6px;margin:0 22px;border-bottom:2px solid var(--line)}
+#pdN button{border:0;border-radius:0;padding:8px 6px;margin-bottom:-2px;border-bottom:3px solid transparent;font-weight:600;color:var(--dim)}
+#pdN button.on{background:none;color:#fff;border-bottom-color:#fff}
+#pdB{overflow-y:auto;padding:12px 22px;min-height:0;height:470px}
+#pdB section{display:none}#pdB section.on{display:block}
+#pdB section>label,#pdB .l{display:grid;grid-template-columns:110px 130px 1fr;align-items:center;gap:10px;margin:9px 0}
+#pdB input[type=number],#pdB select{padding:7px 10px;border-radius:7px;width:100%}#pdB select{width:90px}
+#pdB input[type=color]{width:56px;height:30px;padding:2px}#pdB input[type=checkbox]{justify-self:start;width:16px;height:16px}
+#pdB h4{margin:20px 0 6px;font-size:12px;font-weight:400;color:var(--dim)}
+#pTf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#pTf label{display:flex;gap:8px;align-items:center}
+#pSum{color:var(--dim);white-space:pre-line;margin:16px 0 0;font-variant-numeric:tabular-nums}
+#pErr{color:#ff8583;margin:0 22px;min-height:20px}
+#pd footer{display:flex;gap:10px;padding:10px 22px 16px}#pd footer>*{padding:8px 16px;border-radius:8px}#pTpl{margin-right:auto}
+#pOk{background:#f0f2f5;color:#111;border-color:#f0f2f5}#pOk:hover{background:#fff}#pOk:disabled{opacity:.4;cursor:default}
+#main{position:relative;flex:1;display:flex;min-height:0}
 #tools{width:58px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:6px 4px}
 #tools button{padding:6px 0;font-size:12px;width:100%}
 #grid{flex:1;display:grid;gap:2px;background:var(--line);min-width:0;min-height:0}
 #grid.l1{grid-template:1fr/1fr}
 #grid.l2{grid-template:1fr/1fr 1fr}
 #grid.l4{grid-template:1fr 1fr/1fr 1fr}
-.cell{position:relative;background:var(--bg);min-width:0;min-height:0;overflow:hidden}
+.cell{position:relative;background:var(--cbg);min-width:0;min-height:0;overflow:hidden}
 .cell.active::after{content:"";position:absolute;inset:0;border:1px solid var(--accent);pointer-events:none}
 #grid.l1 .cell.active::after{display:none}
 .cell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .legend{position:absolute;left:10px;top:6px;right:84px;pointer-events:none;font-size:12px;font-variant-numeric:tabular-nums}
-.legend>div{width:fit-content;background:#10141bcc;padding:0 3px}
+.legend>div{width:fit-content;background:color-mix(in srgb,var(--cbg) 80%,transparent);padding:0 3px}
 .legend b{font-size:13px}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);pointer-events:none;text-align:center;padding:20px}
 .latest{position:absolute;right:84px;bottom:36px;display:none;background:var(--panel);font-size:12px}
@@ -58,6 +97,15 @@ h3{font-size:13px;margin:0 0 8px}h3:not(:first-child){margin-top:20px}
 .f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 .f input,.f select{width:140px}
 .f input[type=checkbox]{width:auto}
+#tabs button{padding-left:0;padding-right:0}
+.tpr{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;padding:4px;border-bottom:1px solid var(--line);cursor:pointer}.tpr:hover{background:#1f2632}.tpr.on{background:#223148}.tpr canvas{width:70px;height:36px}.tpn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tps{font-variant-numeric:tabular-nums;font-size:15px}
+.tpd{background:#0c0e12;border:1px solid var(--line);border-top:0;padding:8px 10px 10px;margin-bottom:8px}.tpo{width:100%;height:150px;display:block}.tpd img{width:100%;margin-top:6px}.tpd summary{cursor:pointer;margin-top:8px}
+#tg{color:var(--text);background:#15181e;border:1px solid var(--line);border-radius:12px;padding:16px 20px;width:min(1140px,96vw);max-height:96vh}#tg h2{font-size:17px;margin:0}#tg .note{margin:4px 0 8px}#tgCv{width:100%;max-height:60vh;object-fit:fill;display:block;touch-action:none;cursor:crosshair}#tgMsg{margin:8px 0}.tgr{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}#tgOk:disabled{opacity:.4;cursor:default}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.hd h3{margin:0}.hd button{padding:2px 10px;font-size:12px}
+#ckEd{background:#0c0e12;border:1px solid var(--line);border-radius:6px;padding:4px 10px 10px;margin-bottom:10px}
+#ckEd section{padding:7px 0;border-bottom:1px solid var(--line)}.ckh{display:flex;gap:2px;align-items:center}.ckh label{display:flex;gap:8px;align-items:center;flex:1;min-width:0}.ckh button{border:0;padding:2px 6px;color:var(--dim);background:none}.ckh button:hover{color:#fff}.ckh button:disabled{opacity:.25;cursor:default}
+#ckEd .f{margin:5px 0 0 21px;font-size:12px;color:var(--dim)}#ckEd .f input,#ckEd .f select{width:96px;padding:2px 6px;flex-shrink:0}#ckEd .off .f{display:none}
+.ckadd{display:flex;gap:6px;margin-top:10px}.ckadd select{flex:1;min-width:0}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .kv span:last-child{text-align:right}
 .wide{width:100%;margin-top:8px}
@@ -66,55 +114,7 @@ h3{font-size:13px;margin:0 0 8px}h3:not(:first-child){margin-top:20px}
 .trade:hover{background:#1f2632}
 #toasts{position:fixed;left:50%;top:56px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:9}
 .toast{background:#26344a;border:1px solid var(--accent);padding:9px 14px;border-radius:5px}
-.mob{display:none}
-/* 手機：直向（窄）與橫向（矮）共用 */
-@media(max-width:800px),(max-height:500px){
-  .mob{display:revert}.desk{display:none}
-  html,body{height:100dvh;overscroll-behavior:none}
-  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-  button{touch-action:manipulation;min-height:36px}
-  input,select{font-size:16px;min-height:38px;-webkit-user-select:text;user-select:text}
-  .f input[type=checkbox]{width:22px;height:22px;min-height:0}
-  #top,#inds,#tools{scrollbar-width:none}#top::-webkit-scrollbar,#inds::-webkit-scrollbar,#tools::-webkit-scrollbar{display:none}
-  #top .sep{display:none}
-  #top button{min-height:32px}
-  #symName::after{content:" ▾";color:var(--dim);font-size:12px}
-  #side{width:auto;border:0}
-  body:not(.open) .tab.on{display:none}
-  body:not(.open) #tabs button.on{color:var(--dim);border-color:transparent}
-  .tab{position:absolute;z-index:5;background:var(--panel);box-shadow:0 0 24px #000a}
-  .scroll{overscroll-behavior:contain}
-  .row{grid-template-columns:40px 1fr 96px 76px;min-height:44px;font-size:14px}
-  .row button{min-height:44px;font-size:17px}
-  .trade{padding:11px 2px}
-  .legend{font-size:11px}
-  #toasts{width:max-content;max-width:92vw;pointer-events:none}
-}
-@media(max-width:800px) and (min-height:501px){
-  #top{padding:5px 8px;gap:5px}
-  #symName{order:0;margin-right:auto}#layouts{order:1}#status{order:2;margin-left:2px}
-  #tfs{order:3;width:100%}#tfs button{flex:1;padding:3px 0}
-  #inds{order:4;flex:1;min-width:0;flex-wrap:nowrap!important;overflow-x:auto}#inds button{flex:none}
-  #sync{order:5}body:has(#grid.l1) #sync{display:none}
-  #main{flex-direction:column;position:relative}
-  #grid.l2{grid-template:1fr 1fr/1fr}
-  #grid.l4{grid-template:repeat(4,1fr)/1fr}
-  #tools{order:1;width:auto;flex-direction:row;overflow-x:auto;border:0;border-top:1px solid var(--line);padding:5px 6px}
-  #tools button{width:auto;flex:none;padding:0 11px;font-size:13px!important}
-  #side{order:2}
-  #tabs{border:0;border-top:1px solid var(--line)}#tabs button{min-height:46px}
-  .tab{left:0;right:0;bottom:47px;height:70dvh;border-top:1px solid var(--line);border-radius:12px 12px 0 0}
-}
-@media(max-height:500px){
-  #top{flex-wrap:nowrap;overflow-x:auto;padding:4px 8px}#top>*{flex:none}
-  #inds{flex-wrap:nowrap!important}
-  #status{order:-1;margin:0}#symName{order:-2}
-  #main{position:relative}
-  #tools{overflow-y:auto}#tools button{flex:none}
-  #tabs{flex-direction:column;border:0;width:52px;height:100%}
-  .tab{right:52px;top:0;bottom:0;width:min(340px,60vw)}
-}
-@media(hover:none){button:hover:not(.on){background:transparent}}
+@media(max-width:800px){#side{width:230px}.row{grid-template-columns:20px 1fr 70px}.row span:nth-child(4){display:none}}
 </style>
 </head>
 <body>
@@ -127,15 +127,44 @@ h3{font-size:13px;margin:0 0 8px}h3:not(:first-child){margin-top:20px}
 </div>
 <div id="main">
   <div id="tools"></div>
-  <div id="grid"></div>
+  <div id="fl" role="toolbar" aria-label="畫圖工具"></div>
+  <div id="mt" role="toolbar" aria-label="畫線設定"></div>
+  <div id="mid"><div id="grid"></div>
+    <div id="rp"><button id="rpPick">選起點</button><button id="rpBack" aria-label="退一根">◀</button><button id="rpPlay">播放</button><button id="rpFwd" aria-label="前進一根">▶</button>
+      <label>速度 <select id="rpSp"><option value="1">1 根/秒</option><option value="3">3 根/秒</option><option value="7">7 根/秒</option><option value="15">15 根/秒</option></select></label><span id="rpT"></span><button id="rpX">結束重播</button></div>
+    <div id="bot"><span id="ranges"></span><span class="sep"></span><label for="goto">跳到</label><input id="goto" type="datetime-local"><button id="goBtn">前往</button><button id="replay">K 棒重播</button><button id="shot">存成圖片</button><span id="clock"></span></div></div>
   <div id="side">
-    <div id="tabs"><button data-t="list">標的</button><button data-t="plan">規劃</button><button data-t="test">回測</button><button data-t="alert">警報</button><button data-t="set">設定</button></div>
+    <div id="tabs"><button data-t="list">標的</button><button data-t="scan">篩選</button><button data-t="tpl">比對</button><button data-t="plan">規劃</button><button data-t="test">回測</button><button data-t="alert">警報</button><button data-t="set">設定</button></div>
     <div class="tab" id="t-list">
       <div class="bar"><input id="q" placeholder="搜尋標的（按 /）" aria-label="搜尋標的"><select id="sort" aria-label="排序"><option value="vol">成交額</option><option value="up">漲幅</option><option value="down">跌幅</option><option value="fav">自選</option></select></div>
       <div class="scroll" id="list"></div>
     </div>
+    <div class="tab" id="t-scan"><div class="scroll pad">
+      <h3>全市場篩選</h3>
+      <div class="f"><label for="scTf">週期</label><select id="scTf"></select></div>
+      <div class="f"><label for="scN">成交額前幾名</label><select id="scN"><option>50</option><option selected>100</option><option>200</option><option>400</option></select></div>
+      <div class="f"><label for="scMa">均線多頭排列</label><input id="scMa" type="checkbox" checked></div>
+      <div class="f"><label for="scBr">近 3 根收盤突破前高</label><input id="scBr" type="checkbox"></div>
+      <div class="f"><label for="scSd">近 5 根有突兀量</label><select id="scSd"><option value="0">不限</option><option value="1">1σ 以上</option><option value="2" selected>2σ 以上</option><option value="3">3σ 以上</option></select></div>
+      <div class="f"><label for="scCh">24h 漲幅前 10%</label><input id="scCh" type="checkbox"></div>
+      <div class="f"><label for="scNear">離 MA60 不超過 ATR</label><input id="scNear" type="number" min="0" step="any" placeholder="不限"></div>
+      <button class="wide" id="scGo">開始篩選</button>
+      <div id="scOut" style="margin-top:12px"></div>
+    </div></div>
+    <div class="tab" id="t-tpl"><div class="scroll pad">
+      <h3>標準圖比對</h3><p class="note" id="tpNow" style="margin:0 0 8px"></p>
+      <div id="tpList"></div>
+      <h3>新增標準圖</h3>
+      <button class="wide" id="tpFile" style="border-style:dashed;padding:14px 8px;white-space:normal">把圖片拖進來、Ctrl+V 貼上，或點這裡選檔</button><input id="tpF" type="file" accept="image/*" hidden>
+      <div class="f" style="margin-top:12px"><label for="tpBars">目前圖表最右邊幾根</label><input id="tpBars" type="number" min="20" max="300" value="60"></div>
+      <button class="wide" id="tpCur">用目前圖表新增</button>
+      <p class="note">可以先把圖捲到以前的位置再新增，會取畫面最右邊往左的 K 棒。</p>
+      <div class="f" style="margin-top:14px"><label for="tpLg">圖上顯示最像哪張</label><input id="tpLg" type="checkbox"></div>
+      <button class="wide" id="tpBack">補回內建標準圖</button>
+      <p class="note">比的是 MA30、MA45、MA60 的形狀，不看價格和成交量。提醒只看畫面上的圖，收盤時判斷，網頁要開著。</p>
+    </div></div>
     <div class="tab" id="t-plan"><div class="scroll pad">
-      <h3>進場前檢查</h3><div id="checks"></div>
+      <div class="hd"><h3>進場前檢查</h3><button id="ckBtn" aria-expanded="false" aria-controls="ckEd">調整</button></div><div id="ckEd" hidden></div><div id="checks"></div>
       <h3>部位計算</h3>
       <div class="f"><label for="side_">方向</label><select id="side_"><option value="1">做多</option><option value="-1">做空</option></select></div>
       <div class="f"><label for="cap">總資金 USDT</label><input id="cap" type="number" min="0" step="any"></div>
@@ -167,51 +196,141 @@ h3{font-size:13px;margin:0 0 8px}h3:not(:first-child){margin-top:20px}
       <h3>參數</h3>
       <div class="f"><label for="atrN">ATR 長度</label><input id="atrN" type="number" min="2" max="200"></div>
       <div class="f"><label for="atrM">停損 ATR 倍數</label><input id="atrM" type="number" min="0.1" step="any"></div>
-      <div class="f"><label for="pivN">Pivot 左右根數</label><input id="pivN" type="number" min="1" max="50"></div>
-      <div class="f"><label for="volN">突兀量有效範圍（根）</label><input id="volN" type="number" min="20" max="1000"></div>
+      <div class="f"><label for="pivN">前高判定 Pivot 根數</label><input id="pivN" type="number" min="1" max="50"></div>
+      <div class="f"><label for="pivV">圖上標記 Pivot 根數</label><input id="pivV" type="number" min="1" max="50"></div>
+      <div class="f"><label for="sdN">突兀量標準差長度</label><input id="sdN" type="number" min="5" max="500"></div>
+      <div class="f"><label for="sd1">黃色門檻 σ</label><input id="sd1" type="number" min="0.1" max="20" step="any"></div>
+      <div class="f"><label for="sd2">粉色門檻 σ</label><input id="sd2" type="number" min="0.1" max="20" step="any"></div>
+      <div class="f"><label for="sd3">紅色門檻 σ</label><input id="sd3" type="number" min="0.1" max="20" step="any"></div>
+      <div class="f"><label for="volN">突兀量高低線範圍（根）</label><input id="volN" type="number" min="20" max="1000"></div>
       <h3>顯示</h3>
+      <div class="f"><label for="theme">配色</label><select id="theme"><option value="tv">我的 TradingView</option><option value="classic">紅綠</option></select></div>
+      <div class="f"><label for="ctype">圖表類型</label><select id="ctype"><option value="candle">K 棒</option><option value="hollow">空心 K 棒</option><option value="ha">平均 K 線</option><option value="bars">美國線</option><option value="line">折線</option><option value="area">面積</option></select></div>
       <div class="f"><label for="log">對數座標</label><input id="log" type="checkbox"></div>
       <div class="f"><label for="redUp">紅漲綠跌</label><input id="redUp" type="checkbox"></div>
+      <h3>備份</h3>
+      <button class="wide" id="exp">匯出設定、畫線、警報與標準圖</button><button class="wide" id="imp">匯入備份</button><input id="impF" type="file" accept=".json" hidden>
+      <h3>快捷鍵</h3><p class="note" style="margin:0">Alt+T 趨勢線、Alt+H 水平線、Alt+J 水平射線、Alt+V 垂直線、Alt+F 斐波那契、Alt+A 警報、Alt+R 重設檢視。左右鍵平移，重播時右鍵前進一根、空白鍵播放。圖上按右鍵有選單。</p>
       <h3>操作</h3>
-      <p class="note mob" style="margin:0">單指拖曳平移，雙指縮放。長按圖表顯示十字線，再點一下關閉。拖曳右側價格軸調整高度，連點兩下恢復自動。點一下畫線選取，選取後可拖曳，或按工具列「刪除」。畫圖途中按「游標」取消。</p>
-      <p class="note desk" style="margin:0">滾輪縮放，拖曳平移。拖曳右側價格軸調整高度，雙擊價格軸恢復自動。選取畫線後按 Delete 刪除，Ctrl+Z 復原。畫圖途中按右鍵或 Esc 取消。左側「吸附」可切換影線或實體高低點。</p>
+      <p class="note" style="margin:0">滾輪縮放，拖曳平移。拖曳右側價格軸調整高度，雙擊價格軸恢復自動。選取畫線後按 Delete 刪除，Ctrl+Z 復原。畫圖途中按右鍵或 Esc 取消。路徑在最後一點再點一下或按 Enter 完成。點部位框的標籤，或點兩下框內，可開啟設定。做多／做空框的數量預設用「規劃」頁的總資金與單筆風險計算。左側「吸附」可切換影線或實體高低點。</p>
     </div></div>
   </div>
 </div>
+<dialog id="pd" aria-labelledby="pdT">
+  <form id="pdF" novalidate>
+    <header id="pdH"><h2 id="pdT"></h2><button type="button" id="pdX" aria-label="關閉">✕</button></header>
+    <nav id="pdN"><button type="button" data-p="in">輸入</button><button type="button" data-p="st">樣式</button><button type="button" data-p="vi">可見性</button></nav>
+    <div id="pdB">
+      <section id="p-in">
+        <label>帳戶大小<input id="pAcc" type="number" min="0" step="any"><span>USDT</span></label>
+        <label>手數大小<input id="pLot" type="number" min="0" step="any"></label>
+        <div class="l"><label for="pRisk">風險</label><input id="pRisk" type="number" min="0" step="any"><select id="pUnit" aria-label="風險單位"><option value="%">%</option><option value="$">USDT</option></select></div>
+        <label>進場價<input id="pE" type="number" min="0"></label>
+        <label>槓桿<input id="pLev" type="number" min="0" step="any"></label>
+        <h4>利潤水平</h4>
+        <label>Ticks<input id="pTT" type="number" min="1" step="1"></label>
+        <label>價格<input id="pTP" type="number" min="0"></label>
+        <h4>停損水平</h4>
+        <label>Ticks<input id="pST" type="number" min="1" step="1"></label>
+        <label>價格<input id="pSP" type="number" min="0"></label>
+        <p id="pSum"></p>
+      </section>
+      <section id="p-st">
+        <label>獲利顏色<input id="pWin" type="color"></label>
+        <label>停損顏色<input id="pLoss" type="color"></label>
+        <label>不透明度 %<input id="pOp" type="number" min="0" max="100" step="1"></label>
+        <label>永遠顯示標籤<input id="pAl" type="checkbox"></label>
+      </section>
+      <section id="p-vi"><h4>在這些週期顯示</h4><div id="pTf"></div></section>
+    </div>
+    <p id="pErr" role="alert"></p>
+    <footer><select id="pTpl" aria-label="範本"><option value="">範本</option><option value="save">存成預設</option><option value="load">套用預設</option><option value="reset">恢復原始設定</option></select><button type="button" id="pNo">取消</button><button type="submit" id="pOk">確認</button></footer>
+  </form>
+</dialog>
+<dialog id="tg" aria-labelledby="tgT"><form id="tgF"><h2 id="tgT">從圖片加入標準圖</h2><p class="note">拖曳黃線，框出要當標準的那一段。</p>
+  <canvas id="tgCv" width="1100"></canvas><p id="tgMsg" role="status"></p>
+  <div class="tgr"><label>工具 <select id="tgTool"><option value="r">框範圍</option><option value="0">描 MA30</option><option value="1">描 MA45</option><option value="2">描 MA60</option></select></label><button type="button" id="tgClr">清掉手動描的點</button><label>均線顏色 <select id="tgCol"></select></label></div>
+  <div class="tgr"><label>名稱 <input id="tgName" maxlength="40"></label><label>框內 K 棒數 <input id="tgBars" type="number" min="20" max="300" style="width:80px"></label><span class="dim" id="tgHint"></span></div>
+  <div class="tgr" style="justify-content:flex-end"><button type="button" id="tgNo">取消</button><button type="submit" id="tgOk" class="on">加入標準圖</button></div></form></dialog>
+<dialog id="ask"><form method="dialog"><label for="askI" id="askT"></label><input id="askI" autocomplete="off"><div><button type="button" id="askN">取消</button><button type="submit">確認</button></div></form></dialog>
+<div id="cm" role="menu"></div>
 <div id="toasts" role="status"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const REST="https://fapi.binance.com/fapi/v1/";
 const WS=["wss://fstream.binance.com/market/ws/","wss://fstream.binance.com/ws/"];
-const TF={"1m":6e4,"5m":3e5,"15m":9e5,"30m":18e5,"1h":36e5,"4h":144e5,"1d":864e5};
+const TF={"1m":6e4,"5m":3e5,"15m":9e5,"30m":18e5,"1h":36e5,"2h":72e5,"4h":144e5,"1d":864e5,"1w":6048e5,"1M":2592e6};
+const tfN=t=>t==="1M"?"月":t; // 1M 與 1m 太像，畫面上顯示「月」
+// 月線每月天數不同：時間與「連續月數」互換，其他週期用固定毫秒
+const toMo=t=>{const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth(),a=Date.UTC(y,m,1);return y*12+m+(t-a)/(Date.UTC(y,m+1,1)-a)};
+const fromMo=k=>{const n=Math.floor(k+1e-9),f=Math.max(0,k-n),y=Math.floor(n/12),m=n-y*12,s=Date.UTC(y,m,1);return Math.round(s+f*(Date.UTC(y,m+1,1)-s))};
 const TZ=8*36e5;
 const C={grid:"#1c222d",line:"#29303c",text:"#8792a3",cross:"#6b7688",ma30:"#f2c14e",ma45:"#e67ea3",ma60:"#5b9cf6",draw:"#7fb2ff",vol:"#c792ea"};
 
 /* ---------- 儲存 ---------- */
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("kp_"+k));return v??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem("kp_"+k,JSON.stringify(v))}catch{}};
+const save=(k,v)=>{try{localStorage.setItem("kp_"+k,JSON.stringify(v))}catch{if(!save.w){save.w=1;toast("瀏覽器無法儲存，畫線與設定關閉後會消失，請先匯出備份")}}};
 const S=Object.assign({tab:"list",layout:1,sync:true,sort:"vol",fav:["BTCUSDT","ETHUSDT","SOLUSDT"],
   charts:[{s:"BTCUSDT",tf:"1h"},{s:"BTCUSDT",tf:"4h"},{s:"BTCUSDT",tf:"30m"},{s:"BTCUSDT",tf:"1d"}],
   ind:{ma:true,vol:true,ph:true,spike:true,sig:true,rsi:false,macd:false},
   cap:10000,risk:1,atrN:20,atrM:2,pivN:5,volN:200,log:false,redUp:false,sigAlert:false},load("settings",{}));
-S.ind.candle??=true;S.snap??="off";
+S.ind.candle??=true;S.ind.sd??=true;S.ind.atrL??=true;S.ind.atrP??=true;S.ind.cmp??=false;
+for(const[k,v]of Object.entries({theme:"tv",ctype:"candle",sdN:48,sd1:1,sd2:2,sd3:3,pivV:1,keepDraw:false,lockAll:false,hideDraw:false,mtPos:[80,120],speed:3}))S[k]??=v;
+// 進場前檢查的條件種類：鍵:[名稱, [[參數, 說明, 預設, 最小, 最大, 整數?, 選項?], ...]]
+const UPDN=[[1,"之上"],[-1,"之下"]];
+const CK={
+  ma:["均線多頭排列",[["a","短均線",30,1,400,1],["b","中均線",45,1,400,1],["c","長均線",60,2,400,1],["r","近 60 根至少符合 %（0 = 只看最後一根）",0,0,100]]],
+  br:["收盤突破前高",[["n","最近幾根內突破都算",1,1,50,1]]],
+  top:["24h 漲幅排名",[["p","在全市場前 %",10,1,100]]],
+  btc:["強於 BTC",[["d","24h 漲幅至少多 %",0,-100,1000]]],
+  near:["離均線幾 ATR",[["n","用哪條均線",60,2,400,1],["x","不超過幾 ATR（0 = 只顯示）",0,0,100]]],
+  sd:["近期突兀量",[["n","看最近幾根",5,1,200,1],["lv","至少幾級",2,1,3,1,"sd"]]],
+  low:["守住突兀量低點",[]],
+  side:["收盤在均線之上／之下",[["n","用哪條均線",60,2,400,1],["d","位置",1,-1,1,1,UPDN]]],
+  up:["均線向上",[["n","用哪條均線",60,2,400,1],["m","和幾根前比較",10,1,200,1]]],
+  vol:["成交量放大",[["n","和前幾根均量比",20,1,400,1],["x","至少幾倍",2,0.1,100]]],
+  rsi:["RSI 範圍",[["a","最低",50,0,100],["b","最高",70,0,100]]],
+  macd:["MACD 在訊號線之上／之下",[["d","位置",1,-1,1,1,UPDN]]],
+  ch:["24h 漲跌幅範圍",[["a","最低 %",0,-100,10000],["b","最高 %",30,-100,10000]]],
+  qv:["24h 成交額",[["x","至少幾百萬 USDT",50,0,1000000]]],
+  atrp:["ATR 佔價格 %",[["x","不超過 %",3,0.01,100]]]};
+const ckNew=k=>Object.assign({k,on:true,name:""},Object.fromEntries(CK[k][1].map(x=>[x[0],x[2]])));
+const ckDef=()=>["ma","br","top","btc","near","sd","low"].map(ckNew);
+S.chk=Array.isArray(S.chk)?S.chk.filter(v=>v&&typeof v==="object"&&Object.hasOwn(CK,v.k)).slice(0,40).map(v=>{const o=ckNew(v.k);if(typeof v.on==="boolean")o.on=v.on;if(typeof v.name==="string")o.name=v.name.slice(0,30);
+  for(const[p,,,lo,hi,int,opt]of CK[v.k][1]){const x=int?Math.round(v[p]):v[p];if(Number.isFinite(x)&&x>=lo&&x<=hi&&(!Array.isArray(opt)||opt.some(q=>q[0]===x)))o[p]=x}return o}):ckDef();
+S.snap??="off";S.flOn??=true;S.flPos??=[80,76];
 const keep=()=>save("settings",S);
 let draws=load("draws",{}),alerts=load("alerts",[]),undo=[];
 let plan={s:null,side:1,entry:0,stop:0,on:false};
+let RP=null,HT=null,redo=[];
 let info={},tick={},charts=[],active=0,tool="cursor";
 
 /* ---------- 工具函式 ---------- */
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const cfgOf=g=>({acc:S.cap,risk:S.risk,unit:"%",lot:1,lev:10000,win:"#089981",loss:"#f23645",op:22,always:false,hide:[],...g.cfg});
+function sizeOf(g,s){const c=cfgOf(g),q=info[s],st=q?q.step:.001,e=g.pts[0].p,dl=Math.abs(e-g.pts[2].p),want=(c.unit==="%"?c.acc*c.risk/100:c.risk)/dl,cap=c.acc*c.lev/e,n=Math.floor(Math.min(want,cap)/st+1e-9)*st;
+  return{c,n,dl,dt:Math.abs(g.pts[1].p-e),capped:cap<want,qty:(n/c.lot).toFixed(c.lot===1?(q?q.qd:3):3)}}
+const FIB=[0,.236,.382,.5,.618,.786,1],FIBX=[0,.382,.618,1,1.272,1.618,2,2.618];
+const NPT={hline:1,hray:1,vline:1,text:1,fibext:3,channel:3,path:Infinity,brush:Infinity};
+const tickOf=s=>info[s]?info[s].tick:10**-dec(s);
+const onTick_=(p,s)=>{const t=tickOf(s);return Math.max(t,+(Math.round(p/t)*t).toFixed(dec(s)))};
 const dec=s=>info[s]?info[s].dec:2;
 const fp=(p,s)=>p==null||!isFinite(p)?"–":p.toFixed(dec(s));
 const big=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(2)+"M":v>=1e3?(v/1e3).toFixed(1)+"K":v.toFixed(1);
 const pad=n=>String(n).padStart(2,"0");
 const tw=t=>new Date(t+TZ);
+const WD="日一二三四五六";
 const fdate=t=>{const d=tw(t);return `${d.getUTCFullYear()}/${pad(d.getUTCMonth()+1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
 const nm=s=>s.replace(/USDT$/,"");
+const TV=()=>S.theme==="tv";
+const upK=()=>TV()?"#5d6da6":upC(),dnK=()=>TV()?"#c2b588":dnC(),SDC=["","#ffeb3b","#f78fa7","#f23645"];
 const upC=()=>S.redUp?"#ef5350":"#26a69a",dnC=()=>S.redUp?"#26a69a":"#ef5350";
-async function api(path){const r=await fetch(REST+path);if(!r.ok)throw new Error("幣安回應 "+r.status);return r.json()}
+let apiHold=0; // 被限流時暫停所有請求，避免延長封鎖
+async function api(path){if(Date.now()<apiHold)throw new Error(`幣安限流 429，${Math.ceil((apiHold-Date.now())/1e3)} 秒後恢復`);
+  const r=await fetch(REST+path,{signal:AbortSignal.timeout(15000)});
+  if(r.status===429||r.status===418){apiHold=Date.now()+Math.max(+r.headers.get("Retry-After")||0,r.status===418?300:60)*1e3;toast("幣安限制請求次數，先暫停查詢，即時推送不受影響")}
+  if(!r.ok)throw new Error("幣安回應 "+r.status);return r.json()}
 const toBar=k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]});
 function toast(m){const e=el("div","toast",m);$("toasts").append(e);setTimeout(()=>e.remove(),8000)}
 let actx;
@@ -230,15 +349,22 @@ function compute(b,ms){
   r.rsi=g.map((x,i)=>x==null?null:d[i]===0?(x===0?50:100):100-100/(1+x/d[i]));
   const e12=ema(c,12),e26=ema(c,26);r.macd=e12.map((x,i)=>x-e26[i]);r.sigl=ema(r.macd,9);
   // pivot：左右各 N 根確認；lastH/lastL[i] 只使用第 i 根當下已確認的 pivot，沒有偷看未來
-  const N=S.pivN;r.ph=[];r.pl=[];r.lastH=new Array(n).fill(-1);r.lastL=new Array(n).fill(-1);
-  let lh=-1,ll=-1;
-  for(let i=0;i<n;i++){const k=i-N;
-    if(k>=N){let H=true,L=true;
-      for(let j=k-N;j<=i&&(H||L);j++){if(j===k)continue;
-        if(j<k?b[j].h>=b[k].h:b[j].h>b[k].h)H=false;
-        if(j<k?b[j].l<=b[k].l:b[j].l<b[k].l)L=false}
-      if(H){lh=k;r.ph.push(k)}if(L){ll=k;r.pl.push(k)}}
-    r.lastH[i]=lh;r.lastL[i]=ll}
+  const piv=N=>{const o={ph:[],pl:[],lastH:new Array(n).fill(-1),lastL:new Array(n).fill(-1)};let lh=-1,ll=-1;
+    for(let i=0;i<n;i++){const k=i-N;
+      if(k>=N){let H=true,L=true;
+        for(let j=k-N;j<=i&&(H||L);j++){if(j===k)continue;
+          if(j<k?b[j].h>=b[k].h:b[j].h>b[k].h)H=false;
+          if(j<k?b[j].l<=b[k].l:b[j].l<b[k].l)L=false}
+        if(H){lh=k;o.ph.push(k)}if(L){ll=k;o.pl.push(k)}}
+      o.lastH[i]=lh;o.lastL[i]=ll}
+    return o};
+  Object.assign(r,piv(S.pivN));const pv=S.pivV===S.pivN?r:piv(S.pivV);r.vh=pv.ph;r.vl=pv.pl;
+  // 突兀量（標準差）：最近 N 根含當根的平均與母體標準差，回傳 0~3 級
+  r.sd=new Uint8Array(n);
+  for(let i=S.sdN-1;i<n;i++){let a=0,q=0;for(let j=i-S.sdN+1;j<=i;j++)a+=v[j];a/=S.sdN;for(let j=i-S.sdN+1;j<=i;j++)q+=(v[j]-a)**2;q=Math.sqrt(q/S.sdN);
+    if(q>0){const z=(v[i]-a)/q;r.sd[i]=z>S.sd3?3:z>S.sd2?2:z>S.sd1?1:0}}
+  // 平均 K
+  r.ha=[];for(let i=0;i<n;i++){const k=b[i],cc=(k.o+k.h+k.l+k.c)/4,oo=i?(r.ha[i-1].o+r.ha[i-1].c)/2:(k.o+k.c)/2;r.ha.push({o:oo,c:cc,h:Math.max(k.h,oo,cc),l:Math.min(k.l,oo,cc)})}
   // 突兀量：範圍內最大量、>= 前一根 2 倍、前一根低於 24 小時均量
   const day=Math.max(6,Math.round(864e5/ms)),va=sma(v,day);r.spike=[];
   for(let i=Math.max(day,20);i<n;i++){
@@ -271,53 +397,70 @@ function backtest(b,ind,fee){
 class Chart{
   constructor(i){
     this.i=i;this.s=S.charts[i].s;this.tf=S.charts[i].tf;this.bars=[];this.ind=null;this.bw=7;this.right=0;this.man=null;
-    this.mouse=null;this.pend=null;this.sel=null;this.touch=false;this.token=0;this.trades=null;this.wsBase=0;
+    this.mouse=null;this.pend=null;this.sel=null;this.token=0;this.trades=null;this.wsBase=0;
     this.cell=el("div","cell");this.cv=el("canvas");this.lg=el("div","legend");this.ms=el("div","msg");this.lt=el("button","latest","回到最新");
     this.cell.append(this.cv,this.lg,this.ms,this.lt);this.x=this.cv.getContext("2d");
     this.lt.onclick=()=>{this.right=this.bars.length+6;this.draw()};
-    this.events();this.ro=new ResizeObserver(()=>this.draw());this.ro.observe(this.cell);this.load()}
+    this.events();this.ro=new ResizeObserver(()=>this.draw());this.ro.observe(this.cell);this.ready=this.load()}
   get ms_(){return TF[this.tf]}
+  add(t,n=1){return this.tf==="1M"?fromMo(toMo(t)+n):t+n*this.ms_} // t 之後第 n 根的時間
+  span(a,b){return this.tf==="1M"?toMo(b)-toMo(a):(b-a)/this.ms_} // a 到 b 有幾根
   destroy(){this.token++;this.dead=true;this.ro.disconnect();clearTimeout(this.wt);clearTimeout(this.rt);if(this.ws){this.ws.onclose=null;this.ws.close()}this.cell.remove()}
-  set(s,tf){if(s===this.s&&tf===this.tf)return;if(s!==this.s)this.man=null;this.s=s;this.tf=tf;S.charts[this.i]={s,tf};keep();this.load()}
+  set(s,tf){if(s===this.s&&tf===this.tf)return;if(s!==this.s)this.man=null;this.s=s;this.tf=tf;S.charts[this.i]={s,tf};keep();this.ready=this.load()}
   async load(quiet){
     const k=++this.token;clearTimeout(this.rt);
-    if(!quiet){this.bars=[];this.ind=null;this.trades=null;this.sel=null;this.pend=null;this.man=null;this.end=false;this.ms.textContent="載入中";this.draw()}
+    if(!quiet){this.bars=[];this.full=null;this.cmp=null;this.ind=null;this.trades=null;this.sel=null;this.pend=null;this.man=null;this.end=false;this.ms.textContent="載入中";this.draw()}
     this.connect();
     try{const d=await api(`klines?symbol=${encodeURIComponent(this.s)}&interval=${this.tf}&limit=1500`);
       if(k!==this.token)return;
-      const follow=!this.bars.length||this.right>=this.bars.length;
-      this.bars=d.map(toBar);this.end=d.length<1500;this.trades=null;if(follow)this.right=this.bars.length+6;
-      this.ms.textContent=this.bars.length?"":"沒有資料";this.lastMsg=Date.now();this.calc();if(this===charts[active])refreshSide(true)}
+      const follow=!this.bars.length||this.right>=this.bars.length,tr=this.T(this.right),old=this.full||this.bars,nb=d.map(toBar);
+      const keepOld=nb.length&&old.length&&old.at(-1).t>=nb[0].t?old.filter(b=>b.t<nb[0].t):[]; // 重新同步時保留已載入的歷史
+      if(!keepOld.length)this.end=d.length<1500;
+      this.bars=keepOld.concat(nb);this.full=null;this.cmp=null;this.trades=null;this.stale=false;this.right=follow?this.bars.length+6:this.IT(tr);
+      if(RP&&this.bars.length){this.cutTo();const n=this.token;await this.ensure(RP?RP.t-200*this.ms_:0);if(n!==this.token)return;if(RP)this.cutTo()}
+      if(!RP)this.ms.textContent=this.bars.length?"":"沒有資料";this.lastMsg=Date.now();if(!RP)this.calc();if(this===charts[active])refreshSide(true)}
     catch(e){if(k!==this.token)return;if(!quiet)this.ms.textContent=`載入失敗（${e.message}），5 秒後重試`;this.rt=setTimeout(()=>this.load(quiet),5000)}}
   async older(){
-    if(this.busy||this.end||!this.bars.length)return false;this.busy=true;const k=this.token;
-    try{const d=await api(`klines?symbol=${encodeURIComponent(this.s)}&interval=${this.tf}&limit=1500&endTime=${this.bars[0].t-1}`);
+    const src=this.full||this.bars;if(this.busy||this.end||!src.length)return false;this.busy=true;const k=this.token;
+    try{const d=await api(`klines?symbol=${encodeURIComponent(this.s)}&interval=${this.tf}&limit=1500&endTime=${src[0].t-1}`);
       if(k!==this.token)return false;
       if(d.length<1500)this.end=true;
-      if(d.length){this.bars=d.map(toBar).concat(this.bars);this.right+=d.length;if(this.trades)for(const t of this.trades){t.i+=d.length;t.j+=d.length}this.calc()}
+      if(d.length){const o=d.map(toBar);if(this.full)this.full=o.concat(this.full);this.bars=o.concat(this.bars);this.right+=d.length;if(this.trades)for(const t of this.trades){t.i+=d.length;t.j+=d.length}this.calc()}
       return d.length>0}
     catch{await new Promise(r=>setTimeout(r,2000));return false}
     finally{this.busy=false}}
+  // 往前載入到時間 t（最多 12 批）
+  async ensure(t){const k=this.token;for(let n=0;n<40&&k===this.token&&!this.end;n++){const a=this.full||this.bars;if(!a.length||a[0].t<=t||n>=12&&!this.busy)break;if(this.busy)await new Promise(r=>setTimeout(r,200));else await this.older()}}
+  // 重播：只留下在 RP.t 之前已收盤的 K 棒
+  cutTo(){const old=this.bars.length;
+    if(!RP){if(!this.full)return;this.bars=this.full;this.full=null;this.right=this.bars.length+6;this.ms.textContent=""}
+    else{this.full??=this.bars;let n=this.full.length;while(n&&this.add(this.full[n-1].t)>RP.t)n--;this.bars=this.full.slice(0,n);if(this.right>=old||this.right>n+this.W/this.bw*.7)this.right=Math.max(5,this.right+n-old);this.ms.textContent=n?"":"這個時間之前沒有資料"}
+    this.trades=null;if(this.bars.length)this.calc();else{this.ind=null;this.draw()}}
+  get lastClosed(){return this.bars.length-(this.full?1:2)}
+  async loadCmp(){const k=this.s+this.tf;if(this.cmpBusy||this.cmp?.k===k&&this.cmp.n>=this.bars.at(-1).t&&!this.full)return;if(this.cmp?.k===k&&this.full)return;this.cmpBusy=true;
+    try{const d=await api(`klines?symbol=BTCUSDT&interval=${this.tf}&limit=1500`+(this.full?`&endTime=${RP?.t||Date.now()}`:""));if(k===this.s+this.tf){this.cmp={k,n:this.bars.at(-1)?.t||0,m:new Map(d.map(x=>[x[0],+x[4]]))};this.draw()}}catch{}setTimeout(()=>this.cmpBusy=false,3000)}
   connect(){
     if(this.ws){this.ws.onclose=null;this.ws.close()}clearTimeout(this.wt);
     const k=this.token;let got=false;
     const w=this.ws=new WebSocket(WS[this.wsBase%WS.length]+encodeURIComponent(this.s.toLowerCase())+"@kline_"+this.tf);
-    w.onmessage=e=>{if(k!==this.token)return;const m=JSON.parse(e.data).k;if(!m)return;got=true;this.lastMsg=Date.now();
+    w.onmessage=e=>{if(k!==this.token)return;const m=JSON.parse(e.data).k;if(!m)return;got=true;if(this.stale)return;this.lastMsg=Date.now();
       this.push({t:m.t,o:+m.o,h:+m.h,l:+m.l,c:+m.c,v:+m.v})};
+    w.onopen=()=>{if(this.stale){this.lastMsg=0;this.poll()}};
     const retry=()=>{if(k!==this.token||this.dead)return;if(!got)this.wsBase++;this.connect()};
-    w.onclose=()=>{clearTimeout(this.wt);this.wt=setTimeout(retry,3000)};
+    w.onclose=()=>{if(k===this.token)this.stale=true;clearTimeout(this.wt);this.wt=setTimeout(retry,3000)};
     this.wt=setTimeout(()=>{if(!got&&k===this.token){w.onclose=null;w.close();retry()}},15000)}
   push(b){
-    const a=this.bars,L=a.length;if(!L)return;const l=a[L-1];
+    const a=this.full||this.bars,L=a.length;if(!L)return;const l=a[L-1];
+    if(this.full){if(b.t===l.t)a[L-1]=b;else if(L>1&&b.t===a[L-2].t)a[L-2]=b;else if(b.t===this.add(l.t))a.push(b);else if(b.t>l.t)this.load(true);return}
     if(b.t===l.t)a[L-1]=b;
-    else if(b.t===l.t+this.ms_){a.push(b);if(this.right>=L)this.right++;this.calc();
-      if(S.sigAlert&&this.ind.sig.has(L-1))notify(`${nm(this.s)} ${this.tf} 收盤突破前高，收 ${fp(l.c,this.s)}`);return}
+    else if(b.t===this.add(l.t)){a.push(b);if(this.right>=L)this.right++;this.calc();
+      if(!RP)tplAlert(this,L-1);if(S.sigAlert&&!RP&&this.ind.sig.has(L-1))notify(`${nm(this.s)} ${tfN(this.tf)} 收盤突破前高，收 ${fp(l.c,this.s)}`);return}
     else if(b.t>l.t){this.load(true);return}
     else if(L>1&&b.t===a[L-2].t)a[L-2]=b;
     this.dirty()}
   async poll(){ // WebSocket 沒資料時改用 REST 補
-    if(!this.bars.length||Date.now()-(this.lastMsg||0)<9000||this.polling)return;const k=this.token;this.polling=true;
-    try{const d=await api(`klines?symbol=${encodeURIComponent(this.s)}&interval=${this.tf}&limit=2`);if(k===this.token)d.map(toBar).forEach(b=>this.push(b))}catch{}
+    if(!(this.full||this.bars).length||Date.now()-(this.lastMsg||0)<9000||this.polling)return;const k=this.token;this.polling=true;
+    try{const d=await api(`klines?symbol=${encodeURIComponent(this.s)}&interval=${this.tf}&limit=3`);if(k===this.token&&d.length){const l=(this.full||this.bars).at(-1);if(l&&d[0][0]>l.t)this.load(true);else{d.map(toBar).forEach(b=>this.push(b));this.stale=false}}}catch{}
     this.polling=false}
   dirty(){if(this.dq)return;this.dq=true;setTimeout(()=>{this.dq=false;this.calc()},250)}
   calc(){if(this.dead||!this.bars.length)return;this.ind=compute(this.bars,this.ms_);this.draw()}
@@ -329,51 +472,57 @@ class Chart{
   f(p){return S.log?Math.log(Math.max(p,1e-12)):p}
   Y(p){return(this.hi-this.f(p))/(this.hi-this.lo)*this.H}
   P(y){const v=this.hi-y/this.H*(this.hi-this.lo);return S.log?Math.exp(v):v}
-  T(i){const b=this.bars,n=b.length;if(!n)return 0;if(i<0)return b[0].t+i*this.ms_;if(i>=n-1)return b[n-1].t+(i-n+1)*this.ms_;const k=Math.floor(i);return b[k].t+(i-k)*(b[k+1].t-b[k].t)}
-  IT(t){const b=this.bars,n=b.length;if(!n)return 0;if(t<=b[0].t)return(t-b[0].t)/this.ms_;if(t>=b[n-1].t)return n-1+(t-b[n-1].t)/this.ms_;
+  T(i){const b=this.bars,n=b.length;if(!n)return 0;if(i<0)return this.add(b[0].t,i);if(i>=n-1)return this.add(b[n-1].t,i-n+1);const k=Math.floor(i);return b[k].t+(i-k)*(b[k+1].t-b[k].t)}
+  IT(t){const b=this.bars,n=b.length;if(!n)return 0;if(t<=b[0].t)return this.span(b[0].t,t);if(t>=b[n-1].t)return n-1+this.span(b[n-1].t,t);
     let a=0,z=n-1;while(z-a>1){const m=(a+z)>>1;b[m].t<=t?a=m:z=m}return a+(t-b[a].t)/(b[z].t-b[a].t)}
 
   paint(){
     const w=this.cell.clientWidth,h=this.cell.clientHeight,r=devicePixelRatio||1,x=this.x;if(!w||!h)return;
     if(this.cv.width!==Math.round(w*r)||this.cv.height!==Math.round(h*r)){this.cv.width=Math.round(w*r);this.cv.height=Math.round(h*r)}
     x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.font='11px "Segoe UI",sans-serif';x.textBaseline="middle";
-    const subs=["rsi","macd"].filter(k=>S.ind[k]),sh=subs.length?Math.min(100,(h-24)*.22):0;
+    const subs=["atrP","rsi","macd"].filter(k=>S.ind[k]),sh=subs.length?Math.min(100,(h-24)*Math.min(.22,.42/subs.length)):0;
     this.W=w-76;this.H=h-24-sh*subs.length;const W=this.W,H=this.H,b=this.bars,d=this.ind;
     if(!b.length||!d){this.lg.textContent="";this.lt.style.display="none";return}
-    this.bw=Math.max(.6,Math.min(60,this.bw));this.right=Math.max(5,Math.min(b.length+W/this.bw*.7,this.right));
+    this.bw=Math.max(.25,Math.min(60,this.bw));this.right=Math.max(5,Math.min(b.length+W/this.bw*.7,this.right));
     const i0=Math.max(0,Math.floor(this.I(0))-1),i1=Math.min(b.length-1,Math.ceil(this.right));
     if(i0<100&&!this.end)setTimeout(()=>this.older(),0);
-    if(this.man){this.lo=this.man[0];this.hi=this.man[1]}else{
+    if(this.man||this.hold)[this.lo,this.hi]=this.man||this.hold;else{
       let lo=Infinity,hi=-Infinity;for(let i=i0;i<=i1;i++){lo=Math.min(lo,b[i].l);hi=Math.max(hi,b[i].h);
         if(S.ind.ma)for(const m of["ma30","ma45","ma60"])if(d[m][i]!=null){lo=Math.min(lo,d[m][i]);hi=Math.max(hi,d[m][i])}}
       if(plan.on&&plan.s===this.s&&plan.entry>0&&plan.stop>0){lo=Math.min(lo,plan.stop,plan.entry);hi=Math.max(hi,plan.stop,plan.entry)}
+      for(const g of draws[this.s]||[])if(this.isPos(g)&&!this.hidden(g)&&this.IT(g.pts[3].t)>=i0&&this.IT(g.pts[0].t)<=i1)for(const p of g.pts){lo=Math.min(lo,p.p);hi=Math.max(hi,p.p)}
       if(!isFinite(lo)){lo=b[b.length-1].l;hi=b[b.length-1].h}
       lo=this.f(lo);hi=this.f(hi);const g=(hi-lo)||Math.abs(hi)*.01||1;this.lo=lo-g*(S.ind.vol?.24:.08);this.hi=hi+g*.12}
-    const up=upC(),dn=dnC();
+    const up=upC(),dn=dnC();this.ax=[];
     // 格線與價格軸
     const pt=this.P(0),pb=this.P(H),st=this.nice((pt-pb)/Math.max(3,H/60));x.lineWidth=1;const labels=[];
-    for(let p=Math.ceil(pb/st)*st;p<pt;p+=st){const y=Math.round(this.Y(p))+.5;x.strokeStyle=C.grid;this.ln(0,y,W,y);if(y>8&&y<H-6)labels.push([p,y])}
+    for(let p=Math.ceil(pb/st)*st;p<pt;p+=st){const y=Math.round(this.Y(p))+.5;x.strokeStyle=C.grid;this.ln(0,y,W,y);if(y>8&&y<H-6&&p>0)labels.push([p,y])}
     const tks=this.timeTicks(i0,i1);for(const[i]of tks){x.strokeStyle=C.grid;const X=Math.round(this.X(i))+.5;this.ln(X,0,X,h-24)}
     x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
     const cw=Math.max(1,Math.floor(this.bw*.7));
     if(S.ind.vol){let mv=0;for(let i=i0;i<=i1;i++)mv=Math.max(mv,b[i].v);const sp=S.ind.spike?new Set(d.spike):new Set();
-      for(let i=i0;i<=i1;i++){const vh=b[i].v/(mv||1)*H*.17;x.globalAlpha=sp.has(i)?.95:.35;x.fillStyle=sp.has(i)?C.vol:b[i].c>=b[i].o?up:dn;x.fillRect(this.X(i)-cw/2,H-vh,cw,vh)}x.globalAlpha=1}
-    if(S.ind.candle)for(let i=i0;i<=i1;i++){const k=b[i],X=Math.round(this.X(i)),col=k.c>=k.o?up:dn;x.fillStyle=col;x.fillRect(X,this.Y(k.h),1,Math.max(1,this.Y(k.l)-this.Y(k.h)));
-      if(cw>1){const y1=this.Y(Math.max(k.o,k.c)),y2=this.Y(Math.min(k.o,k.c));x.fillRect(X-Math.floor(cw/2),y1,cw,Math.max(1,y2-y1))}}
+      for(let i=i0;i<=i1;i++){const vh=b[i].v/(mv||1)*H*.17;x.globalAlpha=sp.has(i)?.95:TV()?.5:.35;x.fillStyle=sp.has(i)?C.vol:b[i].c>=b[i].o?up:dn;x.fillRect(this.X(i)-cw/2,H-vh,cw,vh)}x.globalAlpha=1}
+    if(S.ind.candle)this.candles(i0,i1,cw);
+    if(S.ind.cmp&&this.s!=="BTCUSDT"){this.loadCmp();const m=this.cmp?.m;if(m){let f=-1;for(let i=i0;i<=i1;i++)if(m.has(b[i].t)){f=i;break}
+      if(f>=0){const k0=b[f].c/m.get(b[f].t);x.setLineDash([6,3]);this.poly(b.map((k,i)=>i>=f&&m.has(k.t)?m.get(k.t)*k0:null),i0,i1,v=>this.Y(v),"#f7931a",1.6);x.setLineDash([]);
+        let e=i1;while(e>f&&!m.has(b[e].t))e--;this.rs=((b[e].c/b[f].c)/(m.get(b[e].t)/m.get(b[f].t))-1)*100}}}
     if(S.ind.ma)for(const m of["ma30","ma45","ma60"])this.poly(d[m],i0,i1,v=>this.Y(v),C[m],1.6);
+    if(S.ind.ma)for(const m of["ma30","ma45","ma60"]){const v=d[m][b.length-1];if(v!=null)this.ax.push([this.Y(v),fp(v,this.s),C[m]])}
     if(S.ind.ph){
-      for(const k of d.ph)if(k>=i0&&k<=i1)this.tri(this.X(k),this.Y(b[k].h)-7,-1,dn);
-      for(const k of d.pl)if(k>=i0&&k<=i1)this.tri(this.X(k),this.Y(b[k].l)+7,1,up);
+      if(this.bw>2.5){for(const k of d.vh)if(k>=i0&&k<=i1)this.tri(this.X(k),this.Y(b[k].h)-7,-1,TV()?"#7d828d":dn);
+      for(const k of d.vl)if(k>=i0&&k<=i1)this.tri(this.X(k),this.Y(b[k].l)+7,1,TV()?"#7d828d":up)}
       const k=d.lastH[b.length-1];if(k>=0){x.setLineDash([5,4]);x.strokeStyle="#c9d1de";const y=this.Y(b[k].h);this.ln(this.X(k),y,W,y);x.setLineDash([]);x.fillStyle="#c9d1de";x.textAlign="right";x.fillText("前高 "+fp(b[k].h,this.s),W-6,y-9)}}
     if(S.ind.spike&&d.spike.length&&b.length-1-d.spike[d.spike.length-1]<=S.volN){const k=d.spike[d.spike.length-1];x.strokeStyle=C.vol;x.setLineDash([2,3]);
       for(const[p,t]of[[b[k].h,"突兀量高"],[b[k].l,"突兀量低"]]){const y=this.Y(p);this.ln(this.X(k),y,W,y);x.fillStyle=C.vol;x.textAlign="left";const tx=Math.max(6,this.X(k)+4);if(tx<W-50)x.fillText(t,tx,y+(t.endsWith("高")?-8:9))}x.setLineDash([])}
-    if(S.ind.sig)for(const i of d.sig)if(i>=i0&&i<=i1&&i<b.length-1){const X=this.X(i),y=this.Y(b[i].l)+20;x.fillStyle=C.ma30;x.beginPath();x.arc(X,y,4,0,7);x.fill()}
+    if(S.ind.sig)for(const i of d.sig)if(i>=i0&&i<=i1&&i<=this.lastClosed){const X=this.X(i),y=this.Y(b[i].l)+20;x.fillStyle="#f2c14e";x.beginPath();x.arc(X,y,4,0,7);x.fill()}
     if(this.trades)for(const t of this.trades){if(t.j<i0||t.i>i1)continue;const a=[this.X(t.i),this.Y(t.entry)],z=[this.X(t.j),this.Y(t.exit)];x.strokeStyle=x.fillStyle=t.r>0?up:dn;x.lineWidth=2;this.ln(...a,...z);x.lineWidth=1;x.textAlign="center";x.fillText((t.r>0?"+":"")+t.r.toFixed(1)+"R",z[0],z[1]-12)}
-    for(const g of draws[this.s]||[])this.shape(g,g.id===this.sel);
-    if(this.pend&&this.mouse)this.shape({type:this.pend.type,pts:[this.pend.pts[0],this.at(this.mouse)]},true);
-    for(const a of alerts)if(a.s===this.s&&!a.done){const y=this.Y(a.p);x.strokeStyle=C.ma30;x.setLineDash([2,4]);this.ln(0,y,W,y);x.setLineDash([]);x.fillStyle=C.ma30;x.textAlign="left";x.fillText("警報",6,y-8)}
+    const hv=tool==="cursor"&&!$("pd").open&&this.mouse&&this.mouse.y<H&&this.mouse.x<W?this.hit(this.mouse):null;this.cv.style.cursor=hv?"pointer":"crosshair";
+    this.tags=[];for(const g of(draws[this.s]||[]).filter(g=>!this.hidden(g)).sort((p,q)=>(p.id===this.sel)-(q.id===this.sel)))this.shape(g,g.id===this.sel||hv?.g===g&&this.isPos(g));
+    if(this.pend&&this.mouse)this.shape({type:this.pend.type,pts:[...this.pend.pts,this.at(this.mouse)]},true);
+    for(const a of alerts)if(a.s===this.s&&!a.done&&!a.g){const y=this.Y(a.p);x.strokeStyle="#f2c14e";x.setLineDash([2,4]);this.ln(0,y,W,y);x.setLineDash([]);x.fillStyle="#f2c14e";x.textAlign="left";x.fillText("警報",6,y-8)}
     if(plan.on&&plan.s===this.s&&plan.entry>0&&plan.stop>0){const R=plan.entry-plan.stop;
       for(const[p,t,c]of[[plan.entry,"進場","#d6dbe4"],[plan.stop,"停損",dn],[plan.entry+2*R,"2R",up]]){const y=this.Y(p);x.strokeStyle=c;this.ln(0,y,W,y);x.fillStyle=c;x.textAlign="left";x.fillText(`${t} ${fp(p,this.s)}`,W*.4,y-8)}}
+    if(S.ind.atrL){const n=b.length-1,A=d.atr[n],X=Math.min(this.X(n)+14,W-20-x.measureText(fp(b[n].c+S.atrM*(A||0),this.s)).width);if(A&&this.X(n)<W)for(const[v,c,t]of[[b[n].c+S.atrM*A,"#c800ff","#fff"],[b[n].c-S.atrM*A,"#00e676","#0b2616"]]){const y=this.Y(v),tx=fp(v,this.s),w=x.measureText(tx).width+12;x.fillStyle=c;x.beginPath();x.moveTo(X,y);x.lineTo(X+7,y-9);x.lineTo(X+7+w,y-9);x.lineTo(X+7+w,y+9);x.lineTo(X+7,y+9);x.fill();x.fillStyle=t;x.textAlign="left";x.fillText(tx,X+13,y)}}
     x.restore();
     // 副圖
     subs.forEach((k,n)=>this.sub(k,H+n*sh,sh,i0,i1));
@@ -381,31 +530,53 @@ class Chart{
     x.strokeStyle=C.line;this.ln(W+.5,0,W+.5,h);this.ln(0,h-23.5,w,h-23.5);x.fillStyle=C.text;x.textAlign="left";
     for(const[p,y]of labels)x.fillText(fp(p,this.s),W+7,y);
     x.textAlign="center";for(const[i,t]of tks){const X=this.X(i);if(X>18&&X<W-18)x.fillText(t,X,h-11)}
-    const L=b[b.length-1],yl=this.Y(L.c),lc=L.c>=L.o?up:dn;
-    if(yl>=0&&yl<=H){x.strokeStyle=lc;x.setLineDash([1,3]);this.ln(0,yl,W,yl);x.setLineDash([]);this.tag(fp(L.c,this.s),yl,lc)}
+    const sg=(draws[this.s]||[]).find(g=>g.id===this.sel);if(sg&&!this.hidden(sg)&&sg.type!=="brush"){const ts=sg.type==="hline"?[]:[...new Set(sg.pts.map(p=>p.t))].sort((a,b)=>a-b),ps=sg.pts.map(p=>p.p);
+      if(ts.length>1){const a=Math.max(0,this.X(this.IT(ts[0]))),z=Math.min(W,this.X(this.IT(ts.at(-1))));x.fillStyle="#2962ff44";if(z>a)x.fillRect(a,h-23,z-a,23)}
+      for(const t of ts.length>2?[ts[0],ts.at(-1)]:ts){const X=this.X(this.IT(t));if(X>=0&&X<=W)this.timeTag(t,X,h,"#2962ff")}
+      if(sg.type!=="vline")sg.pts.forEach((p,n)=>{if(this.isPos(sg)&&n===3)return;this.ax.push([this.Y(p.p),fp(p.p,this.s),this.isPos(sg)?["#6b7280",cfgOf(sg).win,cfgOf(sg).loss][n]:"#2962ff"])})}
+    const L=b[b.length-1],yl=this.Y(L.c),lc=L.c>=L.o?upK():dnK();
+    {const on=yl>=0&&yl<=H,ph=!this.full&&H-yl>30?27:9,T=this.ax.filter(a=>a[0]>=0&&a[0]<=H).sort((a,b)=>a[0]-b[0]); // 價格軸標籤：避開現價與彼此
+      let q=on?yl-9:Infinity;for(const a of T.filter(a=>on&&a[0]<yl).reverse()){const y=Math.min(a[0],q-9);q=y-9;if(y>=9)this.tag(a[1],y,a[2])}
+      q=on?yl+ph:-Infinity;for(const a of T.filter(a=>!on||a[0]>=yl)){const y=Math.max(a[0],q+9);q=y+9;if(y<=H-9)this.tag(a[1],y,a[2])}}
+    if(yl>=0&&yl<=H){x.strokeStyle=lc;x.setLineDash([1,3]);this.ln(0,yl,W,yl);x.setLineDash([]);this.tag(fp(L.c,this.s),yl,lc);if(!this.full&&H-yl>30){const q=Math.max(0,Math.ceil((this.add(L.t)-Date.now())/1e3)),D=Math.floor(q/86400),hh=Math.floor(q%86400/3600);this.tag(D?`${D}天 ${hh}時`:(hh?hh+":":"")+pad(Math.floor(q%3600/60))+":"+pad(q%60),yl+18,lc)}}
     // 十字線
     let hi=b.length-1;const m=this.mouse;
     if(m&&m.x<W&&m.y<h-24){const q=this.snap(m),i=q?q.i:Math.round(this.I(m.x)),my=q?this.Y(q.p):m.y;hi=Math.max(0,Math.min(b.length-1,i));const X=Math.round(this.X(i))+.5;x.strokeStyle=C.cross;x.setLineDash([4,4]);this.ln(X,0,X,h-24);this.ln(0,my+.5,W,my+.5);x.setLineDash([]);if(q){x.strokeStyle="#fff";x.beginPath();x.arc(X,my,4.5,0,7);x.stroke()}
-      if(m.y<H)this.tag(fp(q?q.p:this.P(m.y),this.s),my,"#3b475a");const s=fdate(this.T(i)),tx=Math.max(56,Math.min(W-56,X));x.fillStyle="#3b475a";x.fillRect(tx-54,h-22,108,20);x.fillStyle="#fff";x.textAlign="center";x.fillText(s,tx,h-11)}
-    this.legend(hi);this.lt.style.display=this.right<b.length-1?"block":"none"}
+      if(m.y<H)this.tag(fp(q?q.p:this.P(m.y),this.s),my,"#3b475a");this.timeTag(this.T(i),X,h,"#3b475a")}
+    else if(HT&&HT.c!==this){const X=Math.round(this.X(this.IT(HT.t)))+.5;if(X>0&&X<W){x.strokeStyle=C.cross;x.setLineDash([4,4]);this.ln(X,0,X,h-24);x.setLineDash([]);this.timeTag(HT.t,X,h,"#3b475a");hi=Math.max(0,Math.min(b.length-1,Math.floor(this.IT(HT.t)+1e-6)))}}
+    this.legend(hi);this.lt.style.display=this.right<b.length-1?"block":"none";if(this===cur())syncMini()}
+  timeTag(t,X,h,c){const x=this.x,d=tw(t),s=`週${WD[d.getUTCDay()]} ${fdate(t)}`,tx=Math.max(70,Math.min(this.W-70,X));x.fillStyle=c;x.fillRect(tx-69,h-22,138,20);x.fillStyle="#fff";x.textAlign="center";x.fillText(s,tx,h-11)}
+  candles(i0,i1,cw){const x=this.x,b=this.bars,d=this.ind,T=S.ctype,H=this.H;
+    if(T==="line"||T==="area"){if(T==="area"){x.beginPath();x.moveTo(this.X(i0),H);for(let i=i0;i<=i1;i++)x.lineTo(this.X(i),this.Y(b[i].c));x.lineTo(this.X(i1),H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#5b9cf666");g.addColorStop(1,"#5b9cf600");x.fillStyle=g;x.fill()}
+      x.strokeStyle="#5b9cf6";x.lineWidth=1.8;x.beginPath();for(let i=i0;i<=i1;i++)i===i0?x.moveTo(this.X(i),this.Y(b[i].c)):x.lineTo(this.X(i),this.Y(b[i].c));x.stroke();x.lineWidth=1;return}
+    const src=T==="ha"?d.ha:b,hf=Math.floor(cw/2);
+    for(let i=i0;i<=i1;i++){const k=src[i],X=Math.round(this.X(i)),u=k.c>=k.o,lv=S.ind.sd?d.sd[i]:0,bc=u?upK():dnK(),col=lv?SDC[lv]:bc,yh=this.Y(k.h),yl=this.Y(k.l),y1=this.Y(Math.max(k.o,k.c)),y2=this.Y(Math.min(k.o,k.c));
+      if(T==="bars"){x.fillStyle=col;x.fillRect(X,yh,1,Math.max(1,yl-yh));if(cw>2){x.fillRect(X-hf,this.Y(k.o),hf,1);x.fillRect(X,this.Y(k.c),hf+1,1)}continue}
+      x.fillStyle=bc;if(T==="hollow"&&u&&cw>2){x.fillStyle=col;x.fillRect(X,yh,1,y1-yh);x.fillRect(X,y2,1,yl-y2);x.strokeStyle=col;x.strokeRect(X-hf+.5,y1+.5,cw-1,Math.max(1,y2-y1-1));continue}
+      x.fillRect(X,yh,1,Math.max(1,yl-yh));x.fillStyle=col;if(cw>1)x.fillRect(X-hf,y1,cw,Math.max(1,y2-y1));else if(lv)x.fillRect(X,yh,1,Math.max(1,yl-yh))}}
   ln(a,b,c,d){const x=this.x;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
   poly(a,i0,i1,Y,col,w){const x=this.x;x.strokeStyle=col;x.lineWidth=w;x.beginPath();let on=false;for(let i=i0;i<=i1;i++){if(a[i]==null)continue;on?x.lineTo(this.X(i),Y(a[i])):x.moveTo(this.X(i),Y(a[i]));on=true}x.stroke();x.lineWidth=1}
   tri(X,y,d,c){const x=this.x;x.fillStyle=c;x.beginPath();x.moveTo(X,y-d*3);x.lineTo(X-3.5,y+d*3);x.lineTo(X+3.5,y+d*3);x.fill()}
   tag(t,y,c){const x=this.x;x.fillStyle=c;x.fillRect(this.W+1,y-9,75,18);x.fillStyle="#fff";x.textAlign="left";x.fillText(t,this.W+7,y)}
   nice(s){const e=10**Math.floor(Math.log10(s)),m=s/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e}
   timeTicks(i0,i1){const ms=this.ms_,need=86/this.bw*ms,out=[],daily=ms>=864e5;
+    if(this.tf==="1M"){const q=[1,2,3,6,12,24,60].find(v=>v>=86/this.bw)||120;for(let i=i0;i<=i1;i++){const d=new Date(this.bars[i].t),y=d.getUTCFullYear(),m=d.getUTCMonth();if((y*12+m)%q===0)out.push([i,q>=12?String(y):`${y}/${pad(m+1)}`])}return out}
     const st=(daily?[1,2,7,14,30,60,120,365].map(n=>n*864e5):[3e5,9e5,18e5,36e5,108e5,216e5,432e5,864e5,1728e5,3456e5,6048e5,12096e5,2592e6,5184e6]).find(v=>v>=need&&v>=ms)||31536e6;
-    for(let i=i0;i<=i1;i++){const t=this.bars[i].t+(daily?0:TZ);if(t%st)continue;const d=new Date(t);
+    for(let i=i0;i<=i1;i++){const wk=ms===6048e5,t=this.bars[i].t+(daily?0:TZ);if(wk?((t-3456e5)/ms)%Math.max(1,Math.ceil(need/ms)):t%st)continue;const d=new Date(t);
       out.push([i,st>=2592e6?`${d.getUTCFullYear()}/${pad(d.getUTCMonth()+1)}`:t%864e5===0?`${pad(d.getUTCMonth()+1)}/${pad(d.getUTCDate())}`:`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`])}
     return out}
   sub(k,top,h,i0,i1){const x=this.x,W=this.W,d=this.ind;x.strokeStyle=C.line;this.ln(0,top+.5,W+76,top+.5);x.save();x.beginPath();x.rect(0,top,W,h);x.clip();
-    if(k==="rsi"){const Y=v=>top+6+(100-v)/100*(h-12);x.strokeStyle=C.line;x.setLineDash([3,3]);this.ln(0,Y(70),W,Y(70));this.ln(0,Y(30),W,Y(30));x.setLineDash([]);this.poly(d.rsi,i0,i1,Y,C.vol,1.4);x.restore();x.fillStyle=C.text;x.textAlign="left";x.fillText("70",W+7,Y(70));x.fillText("30",W+7,Y(30));x.fillText("RSI 14",10,top+11)}
+    if(k==="atrP"){const a=d.atr;let lo=Infinity,hi=-Infinity;for(let i=i0;i<=i1;i++)if(a[i]!=null){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])}
+      const ok=isFinite(lo),g=(hi-lo)||hi*.1||1,Y=v=>top+18+(hi-v)/g*(h-28);if(ok)this.poly(a,i0,i1,Y,"#f23645",1.4);x.restore();x.textAlign="left";x.fillStyle=C.text;
+      const n=this.bars.length-1,m=this.mouse,j=m&&m.x<W?Math.max(0,Math.min(n,Math.round(this.I(m.x)))):n;x.fillText(`ATR ${S.atrN} RMA  ${a[j]==null?"K 棒不足":fp(a[j],this.s)}`,10,top+11);
+      if(ok){const yc=a[n]==null?-99:Y(a[n]);for(const v of hi>lo?[hi,lo]:[hi])if(Math.abs(Y(v)-yc)>17)x.fillText(fp(v,this.s),W+7,Y(v));if(yc>=top&&yc<=top+h)this.tag(fp(a[n],this.s),Math.max(top+10,Math.min(top+h-10,yc)),"#f23645")}}
+    else if(k==="rsi"){const Y=v=>top+6+(100-v)/100*(h-12);x.strokeStyle=C.line;x.setLineDash([3,3]);this.ln(0,Y(70),W,Y(70));this.ln(0,Y(30),W,Y(30));x.setLineDash([]);this.poly(d.rsi,i0,i1,Y,C.vol,1.4);x.restore();x.fillStyle=C.text;x.textAlign="left";x.fillText("70",W+7,Y(70));x.fillText("30",W+7,Y(30));x.fillText("RSI 14",10,top+11)}
     else{let m=0;for(let i=i0;i<=i1;i++)m=Math.max(m,Math.abs(d.macd[i]),Math.abs(d.sigl[i]));m=m||1;const Y=v=>top+h/2-v/m*(h/2-8),cw=Math.max(1,this.bw*.6);
       for(let i=i0;i<=i1;i++){const v=d.macd[i]-d.sigl[i];x.fillStyle=v>=0?upC():dnC();x.globalAlpha=.5;x.fillRect(this.X(i)-cw/2,Math.min(Y(0),Y(v)),cw,Math.abs(Y(v)-Y(0)))}x.globalAlpha=1;
       this.poly(d.macd,i0,i1,Y,C.ma60,1.4);this.poly(d.sigl,i0,i1,Y,C.ma30,1.4);x.restore();x.fillStyle=C.text;x.textAlign="left";x.fillText("0",W+7,Y(0));x.fillText("MACD 12 26 9",10,top+11)}}
   legend(i){const b=this.bars[i],d=this.ind,prev=i?this.bars[i-1].c:b.o,ch=(b.c/prev-1)*100,g=this.lg;g.textContent="";
-    const a=el("div");a.append(el("b","",`${nm(this.s)} ${this.tf}`),el("span","dim",`  開 ${fp(b.o,this.s)}  高 ${fp(b.h,this.s)}  低 ${fp(b.l,this.s)}  收 ${fp(b.c,this.s)}  `),el("span",ch>=0?"up":"down",`${ch>=0?"+":""}${ch.toFixed(2)}%`),el("span","dim",`  量 ${big(b.v)}  ATR ${fp(d.atr[i],this.s)}`));g.append(a);
-    if(S.ind.ma){const r=el("div");for(const m of["ma30","ma45","ma60"]){const s=el("span","",`${m.toUpperCase()} ${fp(d[m][i],this.s)}   `);s.style.color=C[m];r.append(s)}r.style.whiteSpace="pre-wrap";g.append(r)}a.style.whiteSpace="pre-wrap"}
+    const a=el("div");a.append(el("b","",`${nm(this.s)} ${tfN(this.tf)}`),el("span","dim",`  開 ${fp(b.o,this.s)}  高 ${fp(b.h,this.s)}  低 ${fp(b.l,this.s)}  收 ${fp(b.c,this.s)}  `),el("span",ch>=0?"up":"down",`${ch>=0?"+":""}${ch.toFixed(2)}%`),el("span","dim",`  量 ${big(b.v)}  ATR ${fp(d.atr[i],this.s)}`));g.append(a);
+    if(S.ind.ma){const r=el("div");for(const m of["ma30","ma45","ma60"]){const s=el("span","",`${m.toUpperCase()} ${fp(d[m][i],this.s)}   `);s.style.color=C[m];r.append(s)}r.style.whiteSpace="pre-wrap";g.append(r)}if(S.ind.cmp&&this.s!=="BTCUSDT"&&this.rs!=null&&this.cmp){const e=el("div",this.rs>=0?"up":"down",`畫面內相對 BTC ${this.rs>=0?"+":""}${this.rs.toFixed(2)}%`);g.append(e)}if(S.tplLg&&this.best)g.append(el("div",this.best.ok?"up":"dim",`最像標準圖「${this.best.t.name}」${Math.floor(this.best.sim)}%`));a.style.whiteSpace="pre-wrap"}
 
   // 畫線
   // 吸附：找游標附近 30px 內最近的影線高低點或實體高低點，沒有就用原位置
@@ -415,112 +586,195 @@ class Chart{
     for(let i=Math.max(0,c-n);i<=Math.min(this.bars.length-1,c+n);i++){const k=this.bars[i];
       for(const p of S.snap==="wick"?[k.h,k.l]:[Math.max(k.o,k.c),Math.min(k.o,k.c)]){const d=Math.hypot(this.X(i)-m.x,this.Y(p)-m.y);if(d<bd){bd=d;best={i,t:k.t,p}}}}
     return best}
-  at(m,raw){const q=raw?null:this.snap(m);return q?{t:q.t,p:q.p}:{t:this.T(this.I(m.x)),p:this.P(m.y)}}
+  at(m,raw){const q=raw?null:this.snap(m),i=this.I(m.x);return q?{t:q.t,p:q.p}:{t:this.T(raw==="free"?i:Math.round(i)),p:onTick_(this.P(m.y),this.s)}}
   xy(p){return[this.X(this.IT(p.t)),this.Y(p.p)]}
-  shape(g,sel){const x=this.x,W=this.W,[a,z]=[this.xy(g.pts[0]),g.pts[1]&&this.xy(g.pts[1])];x.strokeStyle=x.fillStyle=C.draw;x.lineWidth=sel?2.2:1.4;x.textAlign="left";
-    if(g.type==="hline"){this.ln(0,a[1],W,a[1]);x.fillText(fp(g.pts[0].p,this.s),W-70,a[1]-8)}
+  hidden(g){return S.hideDraw||this.isPos(g)&&cfgOf(g).hide.includes(this.tf)}
+  isPos(g){return g.type==="long"||g.type==="short"}
+  // 部位框：pts = [進場, 目標, 停損, 右緣]
+  makePos(type,p){const s=type==="long"?1:-1,i=Math.max(0,Math.min(this.bars.length-1,Math.round(this.IT(p.t)))),a=this.ind.atr[i]||this.ind.atr.at(-1)||p.p*.01,d=Math.max(S.atrM*a,tickOf(this.s));
+    return{type,pts:[p,{t:p.t,p:onTick_(p.p+s*2*d,this.s)},{t:p.t,p:onTick_(p.p-s*d,this.s)},{t:this.add(p.t,20),p:p.p}]}}
+  fixPos(g,h,src){const s=g.type==="long"?1:-1,mn=tickOf(this.s),P=g.pts,[e,t,l,r]=src;
+    if(h===0){P[0].p=s>0?Math.min(t.p-mn,Math.max(l.p+mn,P[0].p)):Math.max(t.p+mn,Math.min(l.p-mn,P[0].p));P[0].t=Math.min(P[0].t,this.add(r.t,-1))}
+    if(h===1)P[1].p=s>0?Math.max(e.p+mn,P[1].p):Math.max(mn,Math.min(e.p-mn,P[1].p));
+    if(h===2)P[2].p=s>0?Math.max(mn,Math.min(e.p-mn,P[2].p)):Math.max(e.p+mn,P[2].p);
+    if(h===3)P[3].t=Math.max(this.add(P[0].t),P[3].t);
+    P[1].t=P[2].t=P[0].t;P[3].p=P[0].p}
+  // 逐根檢查有沒有成交、先碰到停損還是目標；同一根都碰到時算停損
+  posResult(g){const[e,t,l,r]=g.pts,s=g.type==="long"?1:-1,b=this.bars,i1=Math.min(b.length-1,Math.floor(this.IT(r.t)+1e-6));let f=-1;
+    for(let i=Math.max(0,Math.ceil(this.IT(e.t)-1e-6));i<=i1;i++){const k=b[i];
+      if(f<0){if(k.l<=e.p&&k.h>=e.p)f=i;continue}
+      if(s>0?k.l<=l.p:k.h>=l.p)return{st:"已平倉",pl:s*(l.p-e.p),i,f};
+      if(s>0?k.h>=t.p:k.l<=t.p)return{st:"已平倉",pl:s*(t.p-e.p),i,f}}
+    return f<0?{st:null}:{st:"未平倉",pl:s*(b[i1].c-e.p),i:i1,f}}
+  label(lines,cx,cy,bg,border,id){const x=this.x;x.font='12px "Segoe UI","Microsoft JhengHei",sans-serif';const w=Math.max(...lines.map(t=>x.measureText(t).width))+14,h=lines.length*16+7;
+    const X=Math.max(3,Math.min(this.W-w-3,cx-w/2)),Y=Math.max(3,Math.min(this.H-h-3,cy-h/2));if(id)this.tags.push({id,X,Y,w,h});x.fillStyle=bg;x.beginPath();x.roundRect(X,Y,w,h,4);x.fill();if(border){x.strokeStyle="#fff";x.lineWidth=1;x.stroke()}
+    x.fillStyle="#fff";x.textAlign="center";lines.forEach((t,n)=>x.fillText(t,X+w/2,Y+12+n*16));x.font='11px "Segoe UI",sans-serif'}
+  position(g,sel){const x=this.x,s=g.type==="long"?1:-1,[e,t,l,r]=g.pts,x0=this.X(this.IT(e.t)),x1=this.X(this.IT(r.t)),ye=this.Y(e.p),yt=this.Y(t.p),yl=this.Y(l.p),z=sizeOf(g,this.s),{c,n,dt,dl}=z,G=c.win,R=c.loss;
+    x.globalAlpha=c.op/100;x.fillStyle=G;x.fillRect(x0,yt,x1-x0,ye-yt);x.fillStyle=R;x.fillRect(x0,ye,x1-x0,yl-ye);x.globalAlpha=1;x.lineWidth=1;x.strokeStyle="#aeb6c2";this.ln(x0,ye,x1,ye);
+    const o=this.posResult(g);
+    if(o.st){const xa=this.X(o.f),xb=this.X(o.i),yb=this.Y(e.p+s*o.pl);x.globalAlpha=.2;x.fillStyle=o.pl>=0?G:R;x.fillRect(xa,ye,xb-xa,yb-ye);x.globalAlpha=1;x.setLineDash([4,3]);this.ln(xa,ye,xb,yb);x.setLineDash([])}
+    if(!sel&&!c.always)return;
+    const mn=tickOf(this.s),row=(k,d,m)=>`${k}：${fp(d,this.s)} (${(d/e.p*100).toFixed(3)}%) ${Math.round(d/mn)}, 金額：${+m.toFixed(2)}`,mx=(x0+x1)/2;
+    this.label([row("目標",dt,c.acc+n*dt)],mx,yt+(s>0?-16:16),G,false,g.id);
+    this.label([row("停損",dl,c.acc-n*dl)],mx,yl+(s>0?16:-16),R,false,g.id);
+    this.label([`${o.st?`${o.st}盈虧：${o.pl<0?"−":""}${fp(Math.abs(o.pl),this.s)}`:"尚未觸及進場價"}, 數量：${z.qty}`,`風險/報酬比：${(dt/dl).toFixed(2).replace(/\.?0+$/,"")}`],mx,ye+(s>0?22:-22),o.st?(o.pl>=0?G:R):"#4a5568",true,g.id)}
+  // 線段往兩端延伸到畫面邊緣
+  extend(a,z){const dx=z[0]-a[0],dy=z[1]-a[1],W=this.W;if(Math.abs(dx)<.5)return[[a[0],0],[a[0],this.H]];const k=dy/dx;return[[0,a[1]-a[0]*k],[W,a[1]+(W-a[0])*k]]}
+  profile(g){const b=this.bars,a=this.IT(g.pts[0].t),z=this.IT(g.pts[1].t),i0=Math.max(0,Math.ceil(Math.min(a,z)-1e-6)),i1=Math.min(b.length-1,Math.floor(Math.max(a,z)+1e-6));let lo=Infinity,hi=-Infinity;
+    for(let i=i0;i<=i1;i++){lo=Math.min(lo,b[i].l);hi=Math.max(hi,b[i].h)}if(!(hi>lo))return null;
+    const N=30,s=(hi-lo)/N,U=new Array(N).fill(0),D=new Array(N).fill(0);
+    for(let i=i0;i<=i1;i++){const k=b[i],A=k.c>=k.o?U:D,r=k.h-k.l,f=Math.min(N-1,Math.floor((k.l-lo)/s)),e=Math.min(N-1,Math.floor((k.h-lo)/s));
+      if(!r){A[f]+=k.v;continue}for(let n=f;n<=e;n++)A[n]+=k.v*Math.max(0,Math.min(k.h,lo+(n+1)*s)-Math.max(k.l,lo+n*s))/r}
+    const T=U.map((u,n)=>u+D[n]),mx=Math.max(...T);return{lo,hi,s,N,U,D,T,mx,poc:T.indexOf(mx)}}
+  shape(g,sel){
+    if(this.isPos(g)){this.position(g,sel);if(sel)this.handles(g);return}
+    const x=this.x,W=this.W,Q=g.pts.map(p=>this.xy(p)),[a,z,w]=Q,st=g.st||{},col=st.c||C.draw,H=this.H;x.strokeStyle=x.fillStyle=col;x.lineWidth=(st.w||1.4)+(sel?.7:0);x.textAlign="left";x.setLineDash([[],[7,5],[2,3]][st.d||0]);
+    if(g.type==="vline"){this.ln(a[0],0,a[0],H)}
+    else if(g.type==="text"){x.font='14px "Segoe UI","Microsoft JhengHei",sans-serif';x.fillText(g.txt,a[0]+8,a[1]);this.txw??={};this.txw[g.id]=x.measureText(g.txt).width;x.font='11px "Segoe UI",sans-serif'}
+    else if(g.type==="brush"){x.lineJoin=x.lineCap="round";x.beginPath();Q.forEach((q,n)=>n?x.lineTo(...q):x.moveTo(...q));x.stroke();x.lineCap="butt";if(sel){x.globalAlpha=.25;x.lineWidth+=6;x.stroke();x.globalAlpha=1}x.setLineDash([]);x.lineWidth=1;return}
+    else if(g.type==="channel"){if(z){this.ln(...a,...z);if(w){const k=(z[1]-a[1])/((z[0]-a[0])||1),dy=w[1]-(a[1]+k*(w[0]-a[0]));this.ln(a[0],a[1]+dy,z[0],z[1]+dy);x.globalAlpha=.1;x.beginPath();x.moveTo(...a);x.lineTo(...z);x.lineTo(z[0],z[1]+dy);x.lineTo(a[0],a[1]+dy);x.fill();x.globalAlpha=1}}}
+    else if(g.type==="hline"){this.ln(0,a[1],W,a[1]);x.fillText(fp(g.pts[0].p,this.s),W-70,a[1]-8)}
+    else if(g.type==="hray"){this.ln(a[0],a[1],W,a[1]);x.textAlign="right";if(a[0]<W-60)x.fillText(fp(g.pts[0].p,this.s),W-6,a[1]-8)}
+    else if(g.type==="path"){x.lineJoin="round";x.beginPath();Q.forEach((q,n)=>n?x.lineTo(...q):x.moveTo(...q));x.stroke();
+      const e=Q.at(-1),p=Q.at(-2);if(p&&Math.hypot(e[0]-p[0],e[1]-p[1])>4){const A=Math.atan2(e[1]-p[1],e[0]-p[0]);x.beginPath();for(const d of[2.6,-2.6]){x.moveTo(...e);x.lineTo(e[0]+10*Math.cos(A+d),e[1]+10*Math.sin(A+d))}x.stroke()}}
+    else if(!z){}
     else if(g.type==="trend")this.ln(...a,...z);
+    else if(g.type==="ext"){const[p,q]=this.extend(a,z);this.ln(...p,...q)}
     else if(g.type==="rect"){const q=[Math.min(a[0],z[0]),Math.min(a[1],z[1]),Math.abs(a[0]-z[0]),Math.abs(a[1]-z[1])];x.globalAlpha=.13;x.fillRect(...q);x.globalAlpha=1;x.strokeRect(...q)}
-    else if(g.type==="fib"){const l=Math.min(a[0],z[0]),r=Math.max(a[0],z[0],l+60);for(const v of[0,.236,.382,.5,.618,.786,1]){const p=g.pts[1].p+(g.pts[0].p-g.pts[1].p)*v,y=this.Y(p);x.lineWidth=v===.618||v===.5?1.8:1;this.ln(l,y,r,y);x.fillText(`${v}  ${fp(p,this.s)}`,r+5,y)}x.setLineDash([3,3]);this.ln(...a,...z);x.setLineDash([])}
+    else if(g.type==="fib"){const l=Math.min(a[0],z[0]),r=Math.max(a[0],z[0],l+60);for(const v of FIB){const p=g.pts[1].p+(g.pts[0].p-g.pts[1].p)*v,y=this.Y(p);x.lineWidth=v===.618||v===.5?1.8:1;this.ln(l,y,r,y);x.fillText(`${v}  ${fp(p,this.s)}`,r+5,y)}x.setLineDash([3,3]);this.ln(...a,...z);x.setLineDash([])}
+    else if(g.type==="fibext"){x.setLineDash([3,3]);x.lineWidth=1.2;this.ln(...a,...z);if(w)this.ln(...z,...w);x.setLineDash([]);
+      if(w){const l=Math.min(z[0],w[0]),r=Math.max(z[0],w[0],l+80);for(const v of FIBX){const p=g.pts[2].p+(g.pts[1].p-g.pts[0].p)*v;if(p<=0)continue;const y=this.Y(p);x.lineWidth=v===1||v===1.618?1.8:1;this.ln(l,y,r,y);x.fillText(`${v}  ${fp(p,this.s)}`,r+5,y)}}}
+    else if(g.type==="dates"){const l=Math.min(a[0],z[0]),r=Math.max(a[0],z[0]),t=Math.min(a[1],z[1]),h=Math.abs(a[1]-z[1]),y=t+h/2,d=Math.sign(z[0]-a[0])||1;x.globalAlpha=.13;x.fillRect(l,t,r-l,h);x.globalAlpha=1;this.ln(l,t,l,t+h);this.ln(r,t,r,t+h);this.ln(a[0],y,z[0],y);this.ln(z[0],y,z[0]-7*d,y-5);this.ln(z[0],y,z[0]-7*d,y+5);
+      const i0=this.IT(g.pts[0].t),i1=this.IT(g.pts[1].t),n=Math.round(i1)-Math.round(i0),mi=Math.round(Math.abs(this.T(Math.round(i1))-this.T(Math.round(i0)))/6e4),dd=Math.floor(mi/1440),hh=Math.floor(mi%1440/60),mm=mi%60;let v=0;for(let i=Math.max(0,Math.round(Math.min(i0,i1)));i<=Math.min(this.bars.length-1,Math.round(Math.max(i0,i1)));i++)v+=this.bars[i].v;
+      this.label([`${n} 根，${[dd&&dd+" 天",hh&&hh+" 小時",mm&&mm+" 分"].filter(Boolean).join(" ")||"0 分"}`,`成交量 ${big(v)}`],(l+r)/2,t+h+22,"#2f5f9e")}
+    else if(g.type==="vp"){const l=Math.min(a[0],z[0]),r=Math.max(a[0],z[0]),o=this.profile(g);
+      if(o){const mw=(r-l)*.7;for(let n=0;n<o.N;n++){const y1=this.Y(o.lo+(n+1)*o.s),y2=this.Y(o.lo+n*o.s),h=Math.max(1,y2-y1-1),u=o.U[n]/o.mx*mw,d=o.D[n]/o.mx*mw;x.globalAlpha=n===o.poc?.85:.4;x.fillStyle=upC();x.fillRect(l,y1,u,h);x.fillStyle=dnC();x.fillRect(l+u,y1,d,h)}x.globalAlpha=1;
+        const p=o.lo+(o.poc+.5)*o.s,y=this.Y(p);x.strokeStyle=x.fillStyle=C.ma30;x.lineWidth=1.5;this.ln(l,y,r,y);x.fillText("量最大 "+fp(p,this.s),r+5,y);
+        x.strokeStyle=col;x.lineWidth=1;x.globalAlpha=sel?.9:.35;x.strokeRect(l,this.Y(o.hi),r-l,this.Y(o.lo)-this.Y(o.hi));x.globalAlpha=1}}
     else if(g.type==="measure"){const p0=g.pts[0].p,p1=g.pts[1].p,n=Math.round(this.IT(g.pts[1].t)-this.IT(g.pts[0].t)),c=p1>=p0?upC():dnC();x.fillStyle=x.strokeStyle=c;x.globalAlpha=.13;x.fillRect(a[0],a[1],z[0]-a[0],z[1]-a[1]);x.globalAlpha=1;this.ln(...a,...z);x.textAlign="center";const k=Math.min(this.bars.length-1,Math.max(0,Math.round(this.IT(g.pts[0].t)))),A=this.ind.atr[k];x.fillText(`${((p1/p0-1)*100).toFixed(2)}%  ${n} 根${A?`  ${((p1-p0)/A).toFixed(1)} ATR`:""}`,(a[0]+z[0])/2,Math.min(a[1],z[1])-10)}
-    if(sel){x.fillStyle="#fff";for(const q of[a,z])if(q){x.beginPath();x.arc(g.type==="hline"?W/2:q[0],q[1],4,0,7);x.fill()}}x.lineWidth=1}
-  hit(m){const K=this.touch?2.2:1,D=(a,z)=>{const dx=z[0]-a[0],dy=z[1]-a[1],u=Math.max(0,Math.min(1,((m.x-a[0])*dx+(m.y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(m.x-a[0]-u*dx,m.y-a[1]-u*dy)};
-    for(const g of[...(draws[this.s]||[])].reverse()){const a=this.xy(g.pts[0]);if(g.type==="hline"){if(Math.abs(m.y-a[1])<6*K)return{g,h:0};continue}
-      const z=this.xy(g.pts[1]);for(const[n,q]of[a,z].entries())if(Math.hypot(m.x-q[0],m.y-q[1])<8*K)return{g,h:n};
-      if(D(a,z)<6*K)return{g,h:-1};
-      if(g.type==="rect"||g.type==="measure"){const c=[a,[z[0],a[1]],z,[a[0],z[1]]];for(let k=0;k<4;k++)if(D(c[k],c[(k+1)%4])<6*K)return{g,h:-1}}
-      if(g.type==="fib"&&m.x>=Math.min(a[0],z[0])&&m.x<=Math.max(a[0],z[0]))for(const v of[0,.236,.382,.5,.618,.786,1])if(Math.abs(m.y-this.Y(g.pts[1].p+(g.pts[0].p-g.pts[1].p)*v))<5*K)return{g,h:-1}}
+    x.setLineDash([]);if(sel)this.handles(g);x.lineWidth=1}
+  handles(g){const x=this.x;x.lineWidth=2;x.strokeStyle="#2962ff";x.fillStyle="#10141b";g.pts.forEach((p,n)=>{const q=this.xy(p),X=g.type==="hline"?this.W/2:q[0];if(g.type==="vline")q[1]=this.H/2;x.beginPath();this.isPos(g)&&n?x.roundRect(X-6,q[1]-6,12,12,3):x.arc(X,q[1],5.5,0,7);x.fill();x.stroke()});x.lineWidth=1}
+  hit(m){const D=(a,z)=>{const dx=z[0]-a[0],dy=z[1]-a[1],u=Math.max(0,Math.min(1,((m.x-a[0])*dx+(m.y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(m.x-a[0]-u*dx,m.y-a[1]-u*dy)};
+    const L=(draws[this.s]||[]).filter(g=>!this.hidden(g)).reverse(),k=L.findIndex(g=>g.id===this.sel);if(k>0)L.unshift(...L.splice(k,1));
+    const f=L[0];if(f&&f.id===this.sel&&this.isPos(f))for(const[n,p]of f.pts.entries()){const q=this.xy(p);if(Math.hypot(m.x-q[0],m.y-q[1])<9)return{g:f,h:n}}
+    for(const t of[...(this.tags||[])].reverse())if(m.x>=t.X-5&&m.x<=t.X+t.w+5&&m.y>=t.Y-5&&m.y<=t.Y+t.h+5){const g=L.find(g=>g.id===t.id);if(g)return{g,h:-1,tag:true}}
+    for(const g of L){const Q=g.pts.map(p=>this.xy(p)),[a,z,w]=Q;if(g.type==="hline"){if(Math.abs(m.y-a[1])<6)return{g,h:0};continue}
+      if(g.type==="vline"){if(Math.abs(m.x-a[0])<6)return{g,h:0};continue}
+      if(g.type==="brush"){for(let n=1;n<Q.length;n++)if(D(Q[n-1],Q[n])<7)return{g,h:-1};continue}
+      for(const[n,q]of Q.entries())if(Math.hypot(m.x-q[0],m.y-q[1])<9)return{g,h:n};
+      const box=(l,t,r,b)=>m.x>=Math.min(l,r)&&m.x<=Math.max(l,r)&&m.y>=Math.min(t,b)&&m.y<=Math.max(t,b),W={g,h:-1};
+      if(this.isPos(g)){if(box(a[0],z[1],Q[3][0],w[1]))return W;continue}
+      if(g.type==="text"){if(box(a[0],a[1]-10,a[0]+12+(this.txw?.[g.id]||30),a[1]+10))return W;continue}
+      if(g.type==="channel"&&w){const k=(z[1]-a[1])/((z[0]-a[0])||1),dy=w[1]-(a[1]+k*(w[0]-a[0]));if(D(a,z)<6||D([a[0],a[1]+dy],[z[0],z[1]+dy])<6)return W;continue}
+      if(g.type==="hray"){if(m.x>=a[0]&&Math.abs(m.y-a[1])<6)return W;continue}
+      if(g.type==="path"){for(let n=1;n<Q.length;n++)if(D(Q[n-1],Q[n])<6)return W;continue}
+      if(g.type==="ext"){if(D(...this.extend(a,z))<6)return W;continue}
+      if(g.type==="vp"){const o=this.profile(g);if(o&&box(a[0],this.Y(o.hi),z[0],this.Y(o.lo)))return W;continue}
+      if(D(a,z)<6||w&&D(z,w)<6)return W;
+      if(g.type==="dates"){const y=(a[1]+z[1])/2;if(D([a[0],y],[z[0],y])<6||D(a,[a[0],z[1]])<6||D([z[0],a[1]],z)<6)return W}
+      if(g.type==="rect"||g.type==="measure"){const c=[a,[z[0],a[1]],z,[a[0],z[1]]];for(let k=0;k<4;k++)if(D(c[k],c[(k+1)%4])<6)return W}
+      if(g.type==="fib"&&m.x>=Math.min(a[0],z[0])&&m.x<=Math.max(a[0],z[0],Math.min(a[0],z[0])+60))for(const v of FIB)if(Math.abs(m.y-this.Y(g.pts[1].p+(g.pts[0].p-g.pts[1].p)*v))<5)return W;
+      if(g.type==="fibext"&&w&&m.x>=Math.min(z[0],w[0])&&m.x<=Math.max(z[0],w[0],Math.min(z[0],w[0])+80))for(const v of FIBX)if(Math.abs(m.y-this.Y(g.pts[2].p+(g.pts[1].p-g.pts[0].p)*v))<5)return W}
     return null}
   events(){
     const c=this.cv,pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};let dg=null;
-    // 觸控：單指平移、雙指縮放、長按十字線；放開手指才落點
-    const fs=new Map();let lp=0,axisT=0;
-    const pan=(m,o)=>({k:"pan",m,r:this.right,man:this.man&&[...this.man],...o});
-    const pinch=()=>{const[a,z]=[...fs.values()];return{d:Math.max(20,Math.hypot(a.x-z.x,a.y-z.y)),x:(a.x+z.x)/2}};
-    const tDown=(e,m)=>{if(e.isPrimary)fs.clear();fs.set(e.pointerId,m);clearTimeout(lp);
-      if(fs.size>1){if(fs.size>2)return;if(dg&&dg.k==="new")this.pend=null;if(dg&&dg.k==="mv")dg.h.g.pts=JSON.parse(dg.src);
-        this.mouse=null;const p=pinch();dg={k:"pinch",d:p.d,bw:this.bw,i:this.I(p.x)};this.draw();return}
-      if(m.x>this.W){this.mouse=null;if(e.timeStamp-axisT<350){this.man=null;dg=null}else dg={k:"y",m};axisT=e.timeStamp;this.draw();return}
-      if(m.y<this.H&&tool!=="cursor"){this.mouse=m;
-        if(tool==="alert"||tool==="hline"||this.pend)dg={k:"place",m};else{this.pend={type:tool,pts:[this.at(m)]};dg={k:"new",m}}
-        this.draw();return}
-      const h=m.y<this.H&&this.hit(m);this.mouse=null;
-      if(h&&h.g.id===this.sel)dg={k:"mv",m,h,src:JSON.stringify(h.g.pts),all:JSON.stringify(draws)};
-      else{const g=dg=pan(m,{tap:h?h.g.id:null});lp=setTimeout(()=>{if(dg!==g||g.moved)return;dg={k:"cross",m};this.mouse=m;this.draw()},350)}
-      this.draw()};
-    const tMove=(e,m)=>{if(!fs.has(e.pointerId))return true;fs.set(e.pointerId,m);if(!dg)return true;
-      if(dg.k==="pinch"){if(fs.size>1){const p=pinch();this.bw=Math.max(.6,Math.min(60,dg.bw*p.d/dg.d));this.right=dg.i+(this.W-p.x)/this.bw;this.draw()}return true}
-      if((dg.k==="pan"||dg.k==="mv")&&!dg.moved){if(Math.hypot(m.x-dg.m.x,m.y-dg.m.y)<8)return true;clearTimeout(lp);dg.moved=true;if(dg.k==="pan")dg.m=m}
-      this.mouse=dg.k==="cross"||dg.k==="place"||dg.k==="new"?m:null;return false};
-    const tUp=(e,m)=>{fs.delete(e.pointerId);clearTimeout(lp);if(!dg)return;
-      if(dg.k==="pinch"){dg=fs.size===1?pan([...fs.values()][0],{moved:true}):null;return}
-      if(dg.k==="pan"&&!dg.moved)this.sel=dg.tap;
-      if(dg.k==="place"){this.mouse=null;if(m.x<this.W&&m.y<this.H){
-        if(tool==="alert"){addAlert(this.s,this.at(m).p);setTool("cursor")}
-        else if(tool==="hline"){commit(this.s,{type:"hline",pts:[this.at(m)]});setTool("cursor")}
-        else if(this.pend)this.finish(m)}}
-      this.draw()};
     c.addEventListener("wheel",e=>{e.preventDefault();if(!this.bars.length)return;const m=pos(e);
       if(m.x>this.W){this.scaleY(e.deltaY>0?1.1:.9);return}
       if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){this.right+=(e.deltaX||e.deltaY)/this.bw;this.draw();return}
-      const i=this.I(m.x);this.bw=Math.max(.6,Math.min(60,this.bw*(e.deltaY>0?.88:1.14)));this.right=i+(this.W-m.x)/this.bw;this.draw()},{passive:false});
-    c.addEventListener("pointerdown",e=>{setActive(this.i);this.touch=e.pointerType==="touch";if(e.button||!this.bars.length||!this.ind)return;const m=this.mouse=pos(e);c.setPointerCapture(e.pointerId);
-      if(this.touch){tDown(e,m);return}
+      const i=this.I(m.x);this.bw=Math.max(.25,Math.min(60,this.bw*(e.deltaY>0?.88:1.14)));this.right=i+(this.W-m.x)/this.bw;this.draw()},{passive:false});
+    c.addEventListener("pointerdown",e=>{setActive(this.i);if(e.button||!this.bars.length||!this.ind)return;if(this.W==null)this.paint();const m=this.mouse=pos(e);c.setPointerCapture(e.pointerId);
       if(m.x>this.W){dg={k:"y",m};return}
       if(m.y<this.H&&tool!=="cursor"){
+        if(tool==="replay"){const i=Math.max(0,Math.min(this.bars.length-1,Math.round(this.I(m.x))));startReplay(this.add(this.bars[i].t));return}
         if(tool==="alert"){addAlert(this.s,this.at(m).p);setTool("cursor");return}
         const p=this.at(m);
-        if(tool==="hline"){commit(this.s,{type:"hline",pts:[p]});setTool("cursor");return}
+        if(tool==="long"||tool==="short"){this.sel=commit(this.s,Object.assign(this.makePos(tool,p),S.posTpl?{cfg:JSON.parse(JSON.stringify(S.posTpl))}:{}));drawn();return}
+        if(tool==="text"){askText("輸入文字","",t=>{this.sel=commit(this.s,{type:"text",txt:t,pts:[p]});drawn()});return}
+        if(NPT[tool]===1){this.sel=commit(this.s,{type:tool,pts:[p]});drawn();return}
+        if(tool==="brush"){this.pend={type:"brush",pts:[this.at(m,"free")]};dg={k:"brush",m};return}
         if(!this.pend){this.pend={type:tool,pts:[p]};dg={k:"new",m};this.draw()}
-        else this.finish(m);
+        else this.addPoint(m);
         return}
-      const h=m.y<this.H&&this.hit(m);this.sel=h?h.g.id:null;
-      if(h)dg={k:"mv",m,h,src:JSON.stringify(h.g.pts),all:JSON.stringify(draws)};
+      const h=m.y<this.H&&this.hit(m);const was=this.sel;this.sel=h?h.g.id:null;
+      if(h&&(S.lockAll||h.g.lock)){dg={k:"pan",m,r:this.right,man:this.man&&[...this.man]};this.draw();return}
+      if(h)this.hold=[this.lo,this.hi];
+      if(h)dg={k:"mv",m,h,open:h.h===-1&&this.isPos(h.g)&&(h.tag||was===h.g.id),src:JSON.stringify(h.g.pts),all:JSON.stringify(draws)};
       else dg={k:"pan",m,r:this.right,man:this.man&&[...this.man]};this.draw()});
-    c.addEventListener("pointermove",e=>{const m=pos(e);if(e.pointerType==="touch"){if(tMove(e,m))return}else this.mouse=m;
+    c.addEventListener("pointermove",e=>{const m=this.mouse=pos(e);
       if(dg){const dx=m.x-dg.m.x,dy=m.y-dg.m.y;
         if(dg.k==="pan"){this.right=dg.r-dx/this.bw;if(dg.man){const s=dy/this.H*(dg.man[1]-dg.man[0]);this.man=[dg.man[0]+s,dg.man[1]+s]}}
+        else if(dg.k==="brush"&&this.pend){if(Math.hypot(dx,dy)>3){this.pend.pts.push(this.at(m,"free"));dg.m=m}}
         else if(dg.k==="y"){this.scaleY(Math.exp(dy*.005));dg.m=m}
-        else if(dg.k==="mv"){dg.moved=true;const src=JSON.parse(dg.src);src.forEach((p,n)=>{if(dg.h.h>=0&&dg.h.h!==n)return;const q=this.xy(p);dg.h.g.pts[n]=this.at({x:q[0]+dx,y:q[1]+dy},dg.h.h<0)})}}
-      this.draw()});
-    const up=e=>{const m=pos(e);if(e.pointerType==="touch")tUp(e,m);if(dg&&dg.k==="new"&&this.pend&&Math.hypot(m.x-dg.m.x,m.y-dg.m.y)>8){this.finish(m);if(this.touch)this.mouse=null}
-      if(dg&&dg.k==="mv"&&dg.moved){undo.push(dg.all);save("draws",draws);all()}if(!fs.size)dg=null};
-    c.addEventListener("pointerup",up);c.addEventListener("pointercancel",e=>{fs.delete(e.pointerId);clearTimeout(lp);dg=null});
-    c.addEventListener("pointerleave",e=>{if(!dg&&e.pointerType!=="touch"){this.mouse=null;this.draw()}});
-    c.addEventListener("contextmenu",e=>{e.preventDefault();if(!this.touch&&(tool!=="cursor"||this.pend)){dg=null;setTool("cursor")}});
+        else if(dg.k==="mv"&&(dg.moved||=Math.hypot(dx,dy)>3)){const src=JSON.parse(dg.src);src.forEach((p,n)=>{if(dg.h.h>=0&&dg.h.h!==n)return;const q=this.xy(p);dg.h.g.pts[n]=this.at({x:q[0]+dx,y:q[1]+dy},dg.h.g.type==="brush"?"free":dg.h.h<0)});if(this.isPos(dg.h.g))this.fixPos(dg.h.g,dg.h.h,src)}}
+      if(m.x<this.W){HT={c:this,t:this.T(Math.round(this.I(m.x)))};charts.forEach(c=>c.draw())}else this.draw()});
+    const up=e=>{const m=pos(e);if(dg&&dg.k==="brush"){dg=null;if(this.pend?.pts.length>1)this.finish();else this.pend=null;return}
+      if(dg&&dg.k==="new"&&this.pend&&Math.hypot(m.x-dg.m.x,m.y-dg.m.y)>8)this.addPoint(m);
+      if(dg&&dg.k==="mv"&&dg.moved){undo.push(dg.all);redo=[];rearm(dg.h.g);save("draws",draws);all()}const o=dg&&dg.open&&!dg.moved&&dg.h.g;dg=null;if(o)openPos(this,o);if(this.hold){this.hold=null;this.draw()}};
+    c.addEventListener("pointerup",up);c.addEventListener("pointercancel",()=>{dg=null;this.hold=null});
+    c.addEventListener("pointerleave",()=>{if(!dg){this.mouse=null;HT=null;all()}});
+    c.addEventListener("contextmenu",e=>{e.preventDefault();if(tool!=="cursor"||this.pend){dg=null;setTool("cursor");return}const m=pos(e);if(m.x<this.W&&m.y<this.H&&this.bars.length)openMenu(this,m,e.clientX,e.clientY)});
     c.addEventListener("dblclick",e=>{if(pos(e).x>this.W){this.man=null;this.draw()}})}
-  finish(m){const g={type:this.pend.type,pts:[this.pend.pts[0],this.at(m)]};this.pend=null;commit(this.s,g);setTool("cursor")}
+  addPoint(m){const P=this.pend.pts,p=this.at(m),a=this.xy(P.at(-1)),z=this.xy(p),same=Math.hypot(a[0]-z[0],a[1]-z[1])<5;
+    if(same){if(this.pend.type==="path")this.finish();return} // 路徑：在最後一點再點一下就完成
+    P.push(p);if(P.length>=(NPT[this.pend.type]||2))this.finish();else this.draw()}
+  finish(){const g=this.pend;if(!g||g.pts.length<2)return;this.pend=null;this.sel=commit(this.s,g);drawn()}
   scaleY(k){const c=(this.lo+this.hi)/2,h=(this.hi-this.lo)/2*k;this.man=[c-h,c+h];this.draw()}
 }
 const all=()=>charts.forEach(c=>c.draw());
 const recalc=()=>charts.forEach(c=>{c.trades=null;c.calc()});
-function commit(s,g){undo.push(JSON.stringify(draws));g.id=Date.now()+"_"+Math.random().toString(36).slice(2,6);(draws[s]??=[]).push(g);save("draws",draws);all()}
+function drawn(){if(S.keepDraw){charts.forEach(c=>{c.pend=null;c.draw()})}else setTool("cursor")}
+function commit(s,g){undo.push(JSON.stringify(draws));redo=[];g.id=Date.now()+"_"+Math.random().toString(36).slice(2,6);(draws[s]??=[]).push(g);save("draws",draws);all();return g.id}
 const cur=()=>charts[active];
 
 /* ---------- 上方與左側工具列 ---------- */
 function setActive(i){if(i===active&&charts[i].cell.classList.contains("active"))return;active=i;charts.forEach((c,n)=>c.cell.classList.toggle("active",n===i));refreshTop();refreshSide(true)}
-function refreshTop(){const c=cur();$("symName").textContent=nm(c.s)+"/USDT";for(const b of $("tfs").children)b.classList.toggle("on",b.textContent===c.tf);
+function refreshTop(){const c=cur();$("symName").textContent=nm(c.s)+"/USDT";for(const b of $("tfs").children)b.classList.toggle("on",b.dataset.tf===c.tf);
   for(const b of $("inds").children)b.classList.toggle("on",S.ind[b.dataset.k]);for(const b of $("layouts").children)b.classList.toggle("on",+b.dataset.n===S.layout);$("sync").classList.toggle("on",S.sync)}
-function pick(s){sheet(false);if(S.sync)charts.forEach(c=>c.set(s,c.tf));else cur().set(s,cur().tf);
+function pick(s){if(S.sync)charts.forEach(c=>c.set(s,c.tf));else cur().set(s,cur().tf);
   if(S.sync)S.charts.forEach(c=>c.s=s);keep();refreshTop();refreshSide(true);renderList()}
 function build(){charts.forEach(c=>c.destroy());charts=[];$("grid").className="l"+S.layout;for(let i=0;i<S.layout;i++){const c=new Chart(i);charts.push(c);$("grid").append(c.cell)}active=0;charts[0].cell.classList.add("active");refreshTop();refreshSide(true)}
-function setTool(t){tool=t;charts.forEach(c=>{c.pend=null;c.draw()});for(const b of $("tools").children)if(b.dataset.k)b.classList.toggle("on",b.dataset.k===t)}
-for(const t in TF){const b=el("button","",t);b.onclick=()=>{cur().set(cur().s,t);refreshTop();refreshSide(true)};$("tfs").append(b)}
-for(const[k,t]of[["candle","K 棒"],["ma","均線"],["vol","成交量"],["ph","前高/Pivot"],["spike","突兀量"],["sig","突破訊號"],["rsi","RSI"],["macd","MACD"]]){const b=el("button","",t);b.dataset.k=k;b.onclick=()=>{S.ind[k]=!S.ind[k];keep();refreshTop();all()};$("inds").append(b)}
+function setTool(t){tool=t;if(t!=="replay")queueMicrotask(rpUI);charts.forEach(c=>{c.pend=null;c.draw()});for(const b of[...$("tools").children,...$("fl").children])if(b.dataset.k)b.classList.toggle("on",b.dataset.k===t)}
+for(const t in TF){const b=el("button","",tfN(t));b.dataset.tf=t;b.title=t==="1M"?"月線":t;b.onclick=()=>{cur().set(cur().s,t);refreshTop();refreshSide(true)};$("tfs").append(b)}
+for(const[k,t]of[["candle","K 棒"],["ma","均線"],["vol","成交量"],["ph","前高/Pivot"],["sd","突兀量σ"],["spike","突兀量高低"],["atrL","±ATR"],["sig","突破訊號"],["cmp","對比BTC"],["atrP","ATR"],["rsi","RSI"],["macd","MACD"]]){const b=el("button","",t);b.dataset.k=k;b.onclick=()=>{S.ind[k]=!S.ind[k];keep();refreshTop();all()};if(k==="sd")b.title="最近 48 根成交量標準差：黃 1σ、粉 2σ、紅 3σ";$("inds").append(b)}
 for(const[n,t]of[[1,"單圖"],[2,"雙圖"],[4,"四圖"]]){const b=el("button","",t);b.dataset.n=n;b.onclick=()=>{if(S.layout===n)return;S.layout=n;keep();build()};$("layouts").append(b)}
 $("sync").onclick=()=>{S.sync=!S.sync;keep();refreshTop()};
-for(const[k,t]of[["cursor","游標"],["trend","趨勢線"],["hline","水平線"],["rect","矩形"],["fib","斐波那契"],["measure","量測"],["alert","警報"]]){const b=el("button","",t);b.dataset.k=k;if(k==="fib")b.style.fontSize="11px";b.onclick=()=>setTool(k);$("tools").append(b)}
+for(const[k,t]of[["cursor","游標"],["hline","水平線"],["vline","垂直線"],["channel","通道"],["text","文字"],["brush","畫筆"],["measure","量測"],["alert","警報"]]){const b=el("button","",t);b.dataset.k=k;b.onclick=()=>setTool(k);$("tools").append(b)}
+/* 浮動小工具列 */
+const ICON={trend:["趨勢線",'<path d="M7 21 21 7"/><circle cx="5" cy="23" r="2"/><circle cx="23" cy="5" r="2"/>'],
+  short:["做空部位",'<path d="M7 5h17M7 15h4M19 15h5M7 23h17"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="15" r="2"/><circle cx="5" cy="23" r="2"/><text x="15" y="18.5">S</text>'],
+  long:["做多部位",'<path d="M7 5h17M7 13h4M19 13h5M7 23h17"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="13" r="2"/><circle cx="5" cy="23" r="2"/><text x="15" y="16.5">L</text>'],
+  rect:["矩形",'<path d="M7 5h14M7 23h14M5 7v14M23 7v14"/><circle cx="5" cy="5" r="2"/><circle cx="23" cy="5" r="2"/><circle cx="5" cy="23" r="2"/><circle cx="23" cy="23" r="2"/>'],
+  hray:["水平射線",'<path d="M7 14h18"/><circle cx="5" cy="14" r="2"/>'],
+  fib:["斐波那契回撤",'<path d="M3 5h18M3 11h22M3 17h22M7 23h18"/><circle cx="23" cy="5" r="2"/><circle cx="5" cy="23" r="2"/>'],
+  ext:["延伸線",'<path d="M3 25l5-5M11 17l6-6M20 8l5-5"/><circle cx="9.5" cy="18.5" r="2"/><circle cx="18.5" cy="9.5" r="2"/>'],
+  vp:["區間成交量分佈",'<path d="M6 14h4M24 3v22M24 6h-6v4h6M24 10H13v4h11M24 14h-9v4h9M24 18h-5v4h5"/><circle cx="4" cy="14" r="2"/>'],
+  fibext:["斐波那契擴展",'<path d="M7 10l13-5M5 13v1M7 16h18M3 20h22M3 24h22"/><circle cx="5" cy="11" r="2"/><circle cx="22" cy="4" r="2"/><circle cx="5" cy="16" r="2"/>'],
+  dates:["時間範圍",'<path d="M4 4v16M24 8v16M6 14h15M17 10l4 4-4 4"/><circle cx="4" cy="22" r="2"/><circle cx="24" cy="6" r="2"/>'],
+  path:["路徑（在最後一點再點一下完成）",'<path d="M5.5 19.5 10 13M13 13l3 3.500M19 16l6-9M20 7h5v5"/><circle cx="4" cy="21" r="2"/><circle cx="11.500" cy="11.500" r="2"/><circle cx="17.500" cy="18" r="2"/>']};
+{const f=$("fl"),h=el("div","grip");h.title="拖曳移動工具列";h.innerHTML='<svg viewBox="0 0 10 20"><path d="M3 4h0M8 4h0M3 10h0M8 10h0M3 16h0M8 16h0"/></svg>';f.append(h);
+  for(const k in ICON){const b=el("button");b.dataset.k=k;b.title=ICON[k][0];b.setAttribute("aria-label",ICON[k][0]);b.innerHTML=`<svg viewBox="0 0 28 28">${ICON[k][1]}</svg>`;b.onclick=()=>setTool(tool===k?"cursor":k);f.append(b)}
+  const place=()=>{if(!S.flOn)return;const m=$("main"),x=Math.max(0,Math.min(m.clientWidth-f.offsetWidth,S.flPos[0])),y=Math.max(0,Math.min(m.clientHeight-f.offsetHeight,S.flPos[1]));f.style.left=x+"px";f.style.top=y+"px"};
+  let d=null;h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);d=[e.clientX-f.offsetLeft,e.clientY-f.offsetTop];e.preventDefault()};
+  h.onpointermove=e=>{if(d){S.flPos=[e.clientX-d[0],e.clientY-d[1]];place()}};h.onpointerup=h.onpointercancel=()=>{if(d){d=null;S.flPos=[f.offsetLeft,f.offsetTop];keep()}};
+  addEventListener("resize",place);
+  const t=el("button","","小工具列"),show=()=>{f.style.display=S.flOn?"flex":"none";t.classList.toggle("on",S.flOn);place()};t.style.fontSize="11px";t.title="顯示或隱藏浮動工具列";t.onclick=()=>{S.flOn=!S.flOn;keep();show()};$("tools").append(t);show()}
 {const b=el("button"),N={off:"吸附關",wick:"吸附影線",body:"吸附實K"},show=()=>{b.textContent=N[S.snap];b.classList.toggle("on",S.snap!=="off")};
   b.title="切換吸附：關、影線最高最低、實體最高最低";b.style.fontSize="11px";b.onclick=()=>{S.snap={off:"wick",wick:"body",body:"off"}[S.snap];keep();show();all()};show();$("tools").append(b)}
-{const b=el("button","","復原");b.onclick=doUndo;const d=el("button","","清除");d.title="清除目前標的的所有畫線（可復原）";d.onclick=()=>{const s=cur().s;if(!(draws[s]||[]).length)return;undo.push(JSON.stringify(draws));delete draws[s];save("draws",draws);all();toast("已清除 "+nm(s)+" 的畫線，按「復原」可還原")};$("tools").append(b,d);
-  const x=el("button","mob","刪除");x.onclick=()=>{if(!delSel())toast("先點一下要刪除的畫線")};$("tools").append(x)}
-function delSel(){const c=cur();if(!c.sel)return false;undo.push(JSON.stringify(draws));draws[c.s]=(draws[c.s]||[]).filter(g=>g.id!==c.sel);c.sel=null;save("draws",draws);all();return true}
-function doUndo(){if(!undo.length)return;draws=JSON.parse(undo.pop());save("draws",draws);all()}
-addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}
+for(const[k,t,h]of[["keepDraw","連續畫","畫完一條後不跳回游標"],["lockAll","鎖定","鎖住所有畫線，避免誤拖"],["hideDraw","隱藏線","暫時隱藏所有畫線"]]){const b=el("button","",t);b.title=h;b.classList.toggle("on",S[k]);b.onclick=()=>{S[k]=!S[k];keep();b.classList.toggle("on",S[k]);all()};$("tools").append(b)}
+{const b=el("button","","復原");b.onclick=doUndo;const re=el("button","","重做");re.onclick=doRedo;$("tools").append(b,re);const d=el("button","","清除");d.title="清除目前標的的所有畫線（可復原）";d.onclick=()=>{const s=cur().s;if(!(draws[s]||[]).length)return;undo.push(JSON.stringify(draws));redo=[];delete draws[s];save("draws",draws);all();toast("已清除 "+nm(s)+" 的畫線，按「復原」可還原")};$("tools").append(d)}
+function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(draws));draws=JSON.parse(redo.pop());save("draws",draws);all()}
+function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(draws));draws=JSON.parse(undo.pop());save("draws",draws);all()}
+addEventListener("keydown",e=>{if($("pd").open||$("ask").open||$("tg").open)return;if(/INPUT|SELECT/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}
   if(e.key==="/"){e.preventDefault();tab("list");$("q").focus()}
+  else if(e.key==="Enter"&&cur().pend?.type==="path"){e.preventDefault();cur().finish()}
   else if(e.key==="Escape"){charts.forEach(c=>c.sel=null);setTool("cursor")}
-  else if(e.key==="Delete"||e.key==="Backspace")delSel()
-  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();doUndo()}});
+  else if(e.key==="Delete"||e.key==="Backspace"){delSel()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();doRedo()}
+  else if(e.altKey){const k={KeyT:"trend",KeyH:"hline",KeyJ:"hray",KeyV:"vline",KeyF:"fib",KeyA:"alert"}[e.code];if(k){e.preventDefault();setTool(k)}else if(e.code==="KeyR"){e.preventDefault();resetView(cur())}}
+  else if(e.key===" "&&RP){e.preventDefault();rpPlay()}
+  else if(e.key==="ArrowRight"){e.preventDefault();if(RP&&!e.shiftKey)rpStep(1);else{cur().right+=5;cur().draw()}}
+  else if(e.key==="ArrowLeft"){e.preventDefault();if(RP&&!e.shiftKey)rpStep(-1);else{cur().right-=5;cur().draw()}}});
 
 /* ---------- 標的清單 ---------- */
 const rows={};
@@ -533,7 +787,13 @@ function renderList(){const q=$("q").value.trim().toUpperCase();let a=Object.key
 $("q").oninput=renderList;$("q").onkeydown=e=>{if(e.key==="Enter"&&$("list").firstChild?.classList.contains("row"))$("list").firstChild.click()};
 $("sort").onchange=()=>{S.sort=$("sort").value;keep();renderList()};
 function onTick(s,c,o,q){if(!info[s])return;const old=tick[s];tick[s]={c,ch:o?(c/o-1)*100:0,q};
-  for(const a of alerts)if(!a.done&&a.s===s&&(a.d>0?c>=a.p:c<=a.p)){a.done=true;save("alerts",alerts);notify(`${nm(s)} ${a.d>0?"漲到":"跌到"} ${fp(a.p,s)}，現價 ${fp(c,s)}`);renderAlerts();all()}}
+  for(const a of alerts){if(a.done||a.s!==s)continue;const p=alertPrice(a);if(p==null||!(a.d>0?c>=p:c<=p))continue;a.done=true;save("alerts",alerts);notify(`${nm(s)} ${a.g?(a.d>0?"往上碰到畫線":"往下碰到畫線"):(a.d>0?"漲到":"跌到")} ${fp(p,s)}，現價 ${fp(c,s)}`);renderAlerts();all()}}
+// 畫線警報：線在「現在」的價格；線已刪除或不涵蓋現在時間則回傳 null
+function lineNow(g){if(!g)return null;const[a,b]=g.pts,t=Date.now();if(g.type==="hline")return a.p;if(g.type==="hray")return t>=a.t?a.p:null;
+  if(b.t===a.t)return null;if(g.type==="trend"&&t<Math.min(a.t,b.t))return null;const u=(t-a.t)/(b.t-a.t),p=S.log?a.p*(b.p/a.p)**u:a.p+(b.p-a.p)*u;return p>0?p:null}
+const alertPrice=a=>a.g?lineNow((draws[a.s]||[]).find(g=>g.id===a.g)):a.p;
+function rearm(g){let k=false;for(const a of alerts)if(a.g===g.id&&!a.done){const p=lineNow(g),c=tick[a.s]?.c;if(p&&c){a.d=p>c?1:-1;k=true}}if(k){save("alerts",alerts);renderAlerts()}}
+function lineAlert(c,g){const p=lineNow(g),now=tick[c.s]?.c;if(!p||!now){toast("這條線沒有延伸到現在，無法設警報");return}alerts.push({id:Date.now(),s:c.s,g:g.id,d:p>now?1:-1,done:false});save("alerts",alerts);askNotify();renderAlerts();toast(`碰到這條線時提醒，目前線價 ${fp(p,c.s)}`)}
 let tws,tLast=0,tBase=0;
 async function pullTicks(){try{for(const t of await api("ticker/24hr"))onTick(t.symbol,+t.lastPrice,+t.openPrice,+t.quoteVolume);tLast=Date.now();renderList()}catch{}}
 function tickWS(){let got=false,done=false;const w=tws=new WebSocket(WS[tBase%WS.length]+"!miniTicker@arr");
@@ -543,16 +803,12 @@ function tickWS(){let got=false,done=false;const w=tws=new WebSocket(WS[tBase%WS
 async function loadInfo(){try{const d=await api("exchangeInfo");for(const s of d.symbols){if(s.quoteAsset!=="USDT"||s.status!=="TRADING"||!/PERPETUAL/.test(s.contractType))continue;
     const F=t=>s.filters.find(f=>f.filterType===t)||{},ts=+(F("PRICE_FILTER").tickSize||.01),step=F("LOT_SIZE").stepSize||"0.001";
     const dp=v=>{const z=String(v).replace(/0+$/,"").split(".")[1];return z?z.length:0};
-    info[s.symbol]={dec:ts>=1?0:dp(ts.toFixed(12)),qd:+step>=1?0:dp(step),step:+step}}
+    info[s.symbol]={dec:ts>=1?0:dp(ts.toFixed(12)),qd:+step>=1?0:dp(step),step:+step,tick:ts}}
     await pullTicks();renderList();all();refreshSide(true)}catch(e){$("status").textContent="連不到幣安，重試中";setTimeout(loadInfo,5000)}}
 
 /* ---------- 側欄 ---------- */
-function tab(t){S.tab=t;keep();for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.t===t);document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));if(t==="list")renderList();refreshSide()}
-for(const b of $("tabs").children)b.onclick=()=>{const t=b.dataset.t,shut=S.tab===t&&document.body.classList.contains("open");tab(t);sheet(!shut)};
-// 手機面板開合（桌機版沒有作用）
-function sheet(on){document.body.classList.toggle("open",on)}
-$("symName").onclick=()=>{if(matchMedia("(max-width:800px),(max-height:500px)").matches){tab("list");sheet(true)}};
-$("grid").addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&document.body.classList.contains("open")){sheet(false);e.stopPropagation()}},true);
+function tab(t){S.tab=t;keep();for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.t===t);document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));if(t==="list")renderList();if(t==="tpl")renderTpl();refreshSide()}
+for(const b of $("tabs").children)b.onclick=()=>tab(b.dataset.t);
 const kv=(k,v,cls)=>{const r=el("div","kv");r.append(el("span","dim",k),el("span",cls||"",v));return r};
 let sideKey="";
 function refreshSide(){const c=cur();if(!c)return;const key=c.s+c.tf;
@@ -560,15 +816,50 @@ function refreshSide(){const c=cur();if(!c)return;const key=c.s+c.tf;
   if(plan.s!==c.s){plan={s:c.s,side:plan.side,entry:0,stop:0,on:plan.on};$("entry").value=$("stop").value=""}
   if(!plan.entry&&c.ind&&S.tab==="plan")fillPlan();
   if(S.tab==="plan"){checks();calcPlan()}}
-function checks(){const c=cur(),box=$("checks");if(!c.ind){box.textContent="載入中";return}const d=c.ind,b=c.bars,i=b.length-2;if(i<60){box.textContent="K 棒不足 60 根";return}
-  const out=[],add=(k,ok,v)=>out.push(kv(k,(ok?"✓ ":"✗ ")+v,ok?"up":"down"));
-  const m=d.ma30[i]>d.ma45[i]&&d.ma45[i]>d.ma60[i];add("均線多頭排列",m,m?"30 > 45 > 60":"未排列");
-  const k=d.lastH[i];if(k>=0)add("收盤突破前高",b[i].c>b[k].h,`前高 ${fp(b[k].h,c.s)}`);
-  const L=Object.keys(info).filter(s=>tick[s]),t=tick[c.s];if(t&&L.length){const r=L.filter(s=>tick[s].ch<=t.ch).length/L.length*100;add("24h 漲幅前 10%",r>=90,`強過 ${Math.min(99,Math.floor(r))}%`);const q=tick.BTCUSDT;if(q&&c.s!=="BTCUSDT")add("強於 BTC",t.ch>q.ch,`${(t.ch-q.ch>=0?"+":"")}${(t.ch-q.ch).toFixed(2)}%`)}
-  out.push(kv("離 MA60",((b[i].c-d.ma60[i])/d.atr[i]).toFixed(1)+" ATR"));
-  const sp=d.spike[d.spike.length-1];if(sp!=null&&i-sp<=S.volN)add("守住突兀量低點",b[i].c>=b[sp].l,`低 ${fp(b[sp].l,c.s)}`);else out.push(kv("突兀量","範圍內沒有"));
+// 每種條件回傳 [標題, 是否通過（null = 只顯示）, 內容]；沒有資料可判斷時回傳 null 就不顯示
+const CKF={
+  ma({b,i,avg},{a,b:m,c:l,r}){const t="均線多頭排列",ok=e=>{const y=avg(e,m);return avg(e,a)>y&&y>avg(e,l)};
+    if(!(a<m&&m<l))return[t,null,"均線週期要由短到長"];
+    if(i<l-1+(r>0?59:0))return[t,null,`K 棒不足 ${l+(r>0?59:0)} 根`];
+    const g=ok(i);if(!(r>0))return[t,g,g?`${a} > ${m} > ${l}`:"未排列"];
+    let n=0;for(let e=i-59;e<=i;e++)if(ok(e))n++;const p=n/60*100;return[t,g&&p>=r,g?`近 60 根 ${Math.floor(p)}%`:`目前未排列（${Math.floor(p)}%）`]},
+  br({b,i,d,s},{n}){const t=n>1?`近 ${n} 根突破前高`:"收盤突破前高";if(d.lastH[i]<0)return[t,null,"還沒有前高"];
+    let h=-1;for(let j=i;j>i-n&&j>=0;j--){const q=d.lastH[j];if(q>=0&&b[j].c>b[q].h){h=j;break}}return[t,h>=0,`前高 ${fp(b[d.lastH[h>=0?h:i]].h,s)}`]},
+  top({t},{p}){const L=Object.keys(info).filter(s=>tick[s]);if(!t||!L.length)return null;const r=L.filter(s=>tick[s].ch<=t.ch).length/L.length*100;return[`24h 漲幅前 ${p}%`,r>=100-p,`強過 ${Math.min(99,Math.floor(r))}%`]},
+  btc({t,s},{d}){const q=tick.BTCUSDT;if(!t||!q||s==="BTCUSDT")return null;const x=t.ch-q.ch;return[d?`強於 BTC ${d}% 以上`:"強於 BTC",d?x>=d:x>0,`${x>=0?"+":""}${x.toFixed(2)}%`]},
+  near({b,i,d,avg},{n,x}){const t="離 MA"+n+(x>0?` ${x} ATR 內`:""),m=avg(i,n),A=d.atr[i];if(m==null||!A)return[t,null,"K 棒不足"];const q=(b[i].c-m)/A;return[t,x>0?Math.abs(q)<=x:null,q.toFixed(1)+" ATR",1]},
+  sd({i,d},{n,lv}){const m=Math.max(...d.sd.slice(Math.max(0,i-n+1),i+1));return[`近 ${n} 根突兀量`,m>=lv,m?`${S["sd"+m]}σ 以上`:"沒有"]},
+  low({b,i,d,s}){const p=d.spike.findLast(x=>x<=i);if(p==null||i-p>S.volN)return null;return["守住突兀量低點",b[i].c>=b[p].l,`低 ${fp(b[p].l,s)}`]},
+  side({b,i,s,avg},{n,d}){const m=avg(i,n),t=`收盤在 MA${n} ${d>0?"之上":"之下"}`;return m==null?[t,null,"K 棒不足"]:[t,d>0?b[i].c>m:b[i].c<m,`MA${n} ${fp(m,s)}`]},
+  up({i,avg},{n,m}){const x=avg(i,n),y=avg(i-m,n),t=`MA${n} 向上`;if(x==null||y==null)return[t,null,"K 棒不足"];const p=(x/y-1)*100;return[t,x>y,`${m} 根 ${p>=0?"+":""}${p.toFixed(2)}%`]},
+  vol({b,i},{n,x}){const t=`量 ≥ 均量 ${x} 倍`;if(i<n)return[t,null,"K 棒不足"];let q=0;for(let j=i-n;j<i;j++)q+=b[j].v;if(!q)return[t,null,"沒有成交量"];const r=b[i].v/(q/n);return[t,r>=x,r.toFixed(2)+" 倍"]},
+  rsi({i,d},{a,b}){const t=`RSI ${a}～${b}`,x=d.rsi[i];if(a>b)return[t,null,"最低不能大於最高"];return x==null?[t,null,"K 棒不足"]:[t,x>=a&&x<=b,x.toFixed(1)]},
+  macd({i,d},{d:k}){const t=`MACD 在訊號線${k>0?"之上":"之下"}`,x=d.macd[i]-d.sigl[i];return i<34||!isFinite(x)?[t,null,"K 棒不足"]:[t,k>0?x>0:x<0,x>0?"目前在上":"目前在下"]},
+  ch({t:q},{a,b}){const t=`24h 漲跌 ${a}%～${b}%`;if(!q)return null;if(a>b)return[t,null,"最低不能大於最高"];return[t,q.ch>=a&&q.ch<=b,`${q.ch>=0?"+":""}${q.ch.toFixed(2)}%`]},
+  qv({t},{x}){return t?[`24h 成交額 ≥ ${x} 百萬`,t.q>=x*1e6,(t.q/1e6).toFixed(1)+" 百萬"]:null},
+  atrp({b,i,d},{x}){const t=`ATR ≤ 價格 ${x}%`,A=d.atr[i];if(!A)return[t,null,"K 棒不足"];const p=A/b[i].c*100;return[t,p<=x,p.toFixed(2)+"%"]}};
+function checks(){const c=cur(),box=$("checks");if(!c.ind){box.textContent="載入中";return}const b=c.bars,i=c.lastClosed;if(!(i>=0)){box.textContent="K 棒不足";return}
+  const avg=(e,n)=>{if(e<n-1)return null;let q=0;for(let j=e-n+1;j<=e;j++)q+=b[j].c;return q/n},x={b,i,d:c.ind,s:c.s,t:tick[c.s],avg},out=[];
+  for(const v of S.chk){if(!v.on)continue;const r=CKF[v.k](x,v);if(!r)continue;const[t,ok,z,plain]=r,e=kv(v.name||t,(ok==null?"":ok?"✓ ":"✗ ")+z,ok==null?(plain?"":"dim"):ok?"up":"down");if(v.name)e.title=t;out.push(e)}
+  if(!out.length)out.push(el("p","note","目前沒有可顯示的檢查項目，按「調整」新增或打開。"));
   box.replaceChildren(...out,el("p","note","以最近一根已收盤的 K 棒判斷。"))}
-function fillPlan(){const c=cur();if(!c.ind)return;const n=c.bars.length-1,p=c.bars[n].c,a=c.ind.atr[n-1];if(!a)return;plan.entry=p;plan.stop=+(p-plan.side*S.atrM*a).toFixed(dec(c.s));$("entry").value=fp(p,c.s);$("stop").value=fp(plan.stop,c.s)}
+function ckEditor(){const o=$("ckEd"),A=S.chk;o.textContent="";const done=()=>{keep();ckEditor();checks()};
+  A.forEach((v,n)=>{const[name,f]=CK[v.k],sec=el("section",v.on?"":"off"),h=el("div","ckh"),lb=el("label"),cb=el("input"),tx=el("span","",v.name||name);
+    cb.type="checkbox";cb.checked=v.on;cb.onchange=()=>{v.on=cb.checked;sec.className=v.on?"":"off";keep();checks()};lb.append(cb,tx);h.append(lb);
+    for(const[g,t,dis,fn]of[["▲","上移",n===0,()=>{A.splice(n-1,0,A.splice(n,1)[0])}],["▼","下移",n===A.length-1,()=>{A.splice(n+1,0,A.splice(n,1)[0])}],["✕","刪除",false,()=>{A.splice(n,1)}]]){const e=el("button","",g);e.title=t;e.setAttribute("aria-label",`${t}「${v.name||name}」`);e.disabled=dis;e.onclick=()=>{fn();done()};h.append(e)}
+    sec.append(h);
+    const row=(id,txt,e)=>{const r=el("div","f"),l=el("label","",txt);l.htmlFor=e.id=id;r.append(l,e);sec.append(r)};
+    f.forEach(([p,txt,,lo,hi,int,opt])=>{let e;
+      if(opt){e=el("select");for(const[q,t]of opt==="sd"?[1,2,3].map(q=>[q,S["sd"+q]+"σ"]):opt)e.add(new Option(t,q))}else{e=el("input");e.type="number";e.min=lo;e.max=hi;e.step=int?1:"any"}
+      e.value=v[p];e.onchange=()=>{const x=int?Math.round(+e.value):+e.value;if(e.value===""||!isFinite(x)||x<lo||x>hi){e.value=v[p];toast(`請輸入 ${lo} 到 ${hi} 之間的數字`);return}v[p]=x;e.value=x;keep();checks()};row(`ck_${n}_${p}`,txt,e)});
+    const e=el("input");e.maxLength=30;e.placeholder="自動";e.value=v.name;e.onchange=()=>{v.name=e.value.trim();e.value=v.name;tx.textContent=v.name||name;keep();checks()};row(`ck_${n}_name`,"顯示名稱",e);
+    o.append(sec)});
+  const w=el("div","ckadd"),q=el("select"),ad=el("button","","新增");q.id="ckType";q.setAttribute("aria-label","要新增的條件");for(const k in CK)q.add(new Option(CK[k][0],k));
+  ad.onclick=()=>{if(A.length>=40){toast("最多 40 項");return}A.push(ckNew(q.value));done();$("ckEd").querySelector("section:last-of-type").scrollIntoView({block:"nearest"})};w.append(q,ad);
+  const r=el("button","wide","恢復預設");r.onclick=()=>{if(!confirm("會清掉你自己新增和調整的檢查項目，要恢復預設嗎？"))return;S.chk=ckDef();done()};
+  o.append(w,el("p","note","同一種條件可以加很多個。前高的判定根數和突兀量的 σ 在「設定」頁。這裡只影響檢查結果，不會改圖上的均線、訊號和回測。"),r)}
+$("ckBtn").onclick=()=>{const o=$("ckEd"),x=o.hidden;if(x)ckEditor();o.hidden=!x;$("ckBtn").textContent=x?"完成":"調整";$("ckBtn").setAttribute("aria-expanded",x)};
+function fillPlan(){const c=cur();if(!c.ind)return;const n=c.bars.length-1,p=c.bars[n].c,a=c.ind.atr[c.lastClosed];if(!a)return;plan.entry=p;plan.stop=+(p-plan.side*S.atrM*a).toFixed(dec(c.s));$("entry").value=fp(p,c.s);$("stop").value=fp(plan.stop,c.s)}
 function calcPlan(){const o=$("calc");o.textContent="";const{entry:e,stop:s,side}=plan,q=info[plan.s];if(!(e>0&&s>0)||(e-s)*side<=0){o.append(el("p","note",side>0?"做多的停損價要低於進場價。":"做空的停損價要高於進場價。"));return}
   const D=Math.abs(e-s),raw=S.cap*S.risk/100/D,qd=q?q.qd:3,st=q?q.step:.001,n=Math.floor(raw/st+1e-9)*st;
   o.append(kv("下單顆數",n.toFixed(qd)),kv("部位價值",(n*e).toFixed(2)+" USDT"),kv("約為總資金",(S.cap?n*e/S.cap:0).toFixed(2)+" 倍"),kv("停損距離",(D/e*100).toFixed(2)+"%"),kv("停損虧損",(n*D).toFixed(2)+" USDT"),kv("2R 價位",fp(e+2*(e-s),plan.s)));
@@ -576,21 +867,26 @@ function calcPlan(){const o=$("calc");o.textContent="";const{entry:e,stop:s,side
 $("fill").onclick=()=>{fillPlan();calcPlan();all()};
 $("side_").onchange=()=>{plan.side=+$("side_").value;fillPlan();calcPlan();all()};
 for(const k of["entry","stop"])$(k).oninput=()=>{plan[k]=+$(k).value;calcPlan();all()};
-for(const k of["cap","risk"]){$(k).value=S[k];$(k).oninput=()=>{S[k]=Math.max(0,+$(k).value||0);keep();calcPlan()}}
+for(const k of["cap","risk"]){$(k).value=S[k];$(k).oninput=()=>{S[k]=Math.max(0,+$(k).value||0);keep();calcPlan();all()}}
 $("showPlan").onchange=()=>{plan.on=$("showPlan").checked;all()};
-for(const k of["atrN","atrM","pivN","volN"]){$(k).value=S[k];$(k).onchange=()=>{const e=$(k),v=+e.value,lo=+e.min,hi=+e.max||1e3;if(!isFinite(v)||v<lo||v>hi){e.value=S[k];toast(`請輸入 ${lo} 到 ${hi} 之間的數字`);return}S[k]=k==="atrM"?v:Math.round(v);e.value=S[k];keep();$("result").textContent="";recalc()}}
+for(const k of["atrN","atrM","pivN","pivV","volN","sdN","sd1","sd2","sd3"]){$(k).value=S[k];$(k).onchange=()=>{const e=$(k),v=+e.value,lo=+e.min,hi=+e.max||1e3;if(!isFinite(v)||v<lo||v>hi){e.value=S[k];toast(`請輸入 ${lo} 到 ${hi} 之間的數字`);return}S[k]=/^(atrM|sd[123])$/.test(k)?v:Math.round(v);e.value=S[k];keep();$("result").textContent="";recalc()}}
 for(const k of["log","redUp","sigAlert"]){$(k).checked=S[k];$(k).onchange=()=>{S[k]=$(k).checked;keep();if(k==="log")charts.forEach(c=>c.man=null);colors();all();if(k==="sigAlert"&&S[k])askNotify()}}
-function colors(){document.documentElement.style.setProperty("--up",upC());document.documentElement.style.setProperty("--down",dnC())}
+for(const k of["theme","ctype"]){$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value;keep();colors();all()}}
+function colors(){const t=TV();Object.assign(C,t?{grid:"#30343e",ma30:"#4caf50",ma45:"#ff5252",ma60:"#2962ff",text:"#b8bfca"}:{grid:"#1c222d",ma30:"#f2c14e",ma45:"#e67ea3",ma60:"#5b9cf6",text:"#8792a3"});document.documentElement.style.setProperty("--cbg",t?"#282c35":"#10141b");document.documentElement.style.setProperty("--up",upC());document.documentElement.style.setProperty("--down",dnC())}
 function askNotify(){try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch{}}
 
 /* ---------- 警報 ---------- */
 function addAlert(s,p){const c=charts.find(c=>c.s===s),now=tick[s]?.c??c?.bars.at(-1)?.c;if(!(p>0)||!now){toast("請輸入有效價格");return}p=+p.toFixed(dec(s));if(p===now){toast("警報價不能等於現價");return}
   alerts.push({id:Date.now(),s,p,d:p>now?1:-1,done:false});save("alerts",alerts);askNotify();renderAlerts();all();toast(`已設定 ${nm(s)} ${p>now?"漲到":"跌到"} ${fp(p,s)} 提醒`)}
 function renderAlerts(){const o=$("alerts");o.textContent="";if(!alerts.length)o.append(el("p","note","還沒有警報。也可以用左側「警報」工具直接點在圖上。"));
-  for(const a of[...alerts].reverse()){const r=el("div","kv"),b=el("button","","刪除");b.onclick=()=>{alerts=alerts.filter(x=>x!==a);save("alerts",alerts);renderAlerts();all()};r.style.alignItems="center";r.append(el("span",a.done?"dim":"",`${nm(a.s)} ${a.d>0?"漲到":"跌到"} ${fp(a.p,a.s)}${a.done?"（已觸發）":""}`),b);o.append(r)}}
+  for(const a of[...alerts].reverse()){const r=el("div","kv"),b=el("button","","刪除");b.onclick=()=>{alerts=alerts.filter(x=>x!==a);save("alerts",alerts);renderAlerts();all()};r.style.alignItems="center";r.append(el("span",a.done?"dim":"",a.g?`${nm(a.s)} 碰到畫線${a.done?"（已觸發）":(draws[a.s]||[]).some(g=>g.id===a.g)?"":"（線已刪除）"}`:`${nm(a.s)} ${a.d>0?"漲到":"跌到"} ${fp(a.p,a.s)}${a.done?"（已觸發）":""}`),b);o.append(r)}}
 $("addAlert").onclick=()=>addAlert(cur().s,+$("aprice").value);
 
 /* ---------- 回測介面 ---------- */
+function equity(T){const c=el("canvas"),w=280,h=90,k=devicePixelRatio||1;c.width=w*k;c.height=h*k;c.style.cssText="width:100%;margin:12px 0 4px;display:block";c.setAttribute("role","img");c.setAttribute("aria-label","累積 R 曲線");
+  const x=c.getContext("2d");x.scale(k,k);const E=[0];for(const t of T)E.push(E.at(-1)+t.r);const lo=Math.min(...E),hi=Math.max(...E),X=i=>i/(E.length-1)*(w-34),Y=v=>8+(hi-v)/((hi-lo)||1)*(h-16);
+  x.strokeStyle="#4a5568";x.setLineDash([3,3]);x.beginPath();x.moveTo(0,Y(0));x.lineTo(w-34,Y(0));x.stroke();x.setLineDash([]);x.strokeStyle=E.at(-1)>=0?upC():dnC();x.lineWidth=1.6;x.beginPath();E.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  x.fillStyle="#b8bfca";x.font='10px "Segoe UI",sans-serif';x.fillText(hi.toFixed(1)+"R",w-31,12);x.fillText(lo.toFixed(1)+"R",w-31,h-5);return c}
 $("runTest").onclick=async()=>{const c=cur(),btn=$("runTest"),want=+$("nbars").value,k=c.token,o=$("result");if(!c.ind)return;btn.disabled=true;o.textContent="";
   let fail=0;while(c.bars.length<want&&!c.end&&k===c.token&&fail<4){btn.textContent=`載入歷史 ${c.bars.length} / ${want}`;if(c.busy)await new Promise(r=>setTimeout(r,200));else if(!await c.older()&&!c.end)fail++}
   btn.disabled=false;btn.textContent="回測目前圖表";if(k!==c.token||c!==cur())return;
@@ -602,15 +898,251 @@ $("runTest").onclick=async()=>{const c=cur(),btn=$("runTest"),want=+$("nbars").v
   const w=T.filter(t=>t.r>0),sum=a=>a.reduce((s,t)=>s+t.r,0),tot=sum(T),ls=-sum(T.filter(t=>t.r<=0));let eq=0,pk=0,dd=0;for(const t of T){eq+=t.r;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)}
   const cl=tot>=0?"up":"down",sg=v=>(v>=0?"+":"")+v.toFixed(2)+"R";
   o.append(kv("交易筆數",T.length),kv("勝率",(w.length/T.length*100).toFixed(1)+"%"),kv("總損益（含手續費）",sg(tot),cl),kv("平均每筆",sg(tot/T.length),cl),kv("獲利因子",ls?(sum(w)/ls).toFixed(2):"–"),kv("最大回撤",dd.toFixed(2)+"R"));
+  o.append(equity(T));
   if(R.open)o.append(kv("未平倉","1 筆，未計入"));
   if(T.length<30)o.append(el("p","note","少於 30 筆，統計參考性有限。"));
   o.append(el("h3","","交易明細"));
-  for(const t of[...T].reverse()){const ti=c.bars[t.i].t,r=el("div","trade");r.append(el("span","",fdate(ti)),el("span",t.r>0?"up":"down",sg(t.r)));r.onclick=()=>{sheet(false);c.man=null;c.right=(t.i+t.j)/2+c.W/c.bw/2;c.draw()};o.append(r)}};
+  for(const t of[...T].reverse()){const ti=c.bars[t.i].t,r=el("div","trade");r.append(el("span","",fdate(ti)),el("span",t.r>0?"up":"down",sg(t.r)));r.onclick=()=>{c.man=null;c.right=(t.i+t.j)/2+c.W/c.bw/2;c.draw()};o.append(r)}};
+
+/* ---------- 部位設定視窗 ---------- */
+let P=null;
+const DEFCFG=()=>({acc:S.cap,risk:S.risk,unit:"%",lot:1,lev:10000,win:"#089981",loss:"#f23645",op:22,always:false,hide:[]});
+for(const t in TF){const l=el("label"),c=el("input");c.type="checkbox";c.dataset.tf=t;l.append(c,tfN(t));$("pTf").append(l)}
+function pdTab(t){for(const b of $("pdN").children)b.classList.toggle("on",b.dataset.p===t);for(const e of $("pdB").children)e.classList.toggle("on",e.id==="p-"+t)}
+for(const b of $("pdN").children)b.onclick=()=>pdTab(b.dataset.p);
+function openPos(c,g){if($("pd").open)return;P={c,g,all:JSON.stringify(draws),pts:JSON.stringify(g.pts),cfg:g.cfg&&JSON.stringify(g.cfg),had:!!g.cfg};g.cfg=cfgOf(g);
+  $("pdT").textContent=g.type==="long"?"多頭倉位":"空頭倉位";for(const k of["pE","pTP","pSP"])$(k).step=tickOf(c.s);
+  pdTab("in");pdFill();const d=$("pd");d.style.margin="auto";d.style.left=d.style.top="";d.showModal();$("pAcc").focus();$("pAcc").select()}
+const PV=()=>{const{c,g}=P,[e,t,l]=g.pts,k=g.cfg,mn=tickOf(c.s);return{pAcc:k.acc,pLot:k.lot,pRisk:k.risk,pUnit:k.unit,pLev:k.lev,pE:fp(e.p,c.s),pTT:Math.round(Math.abs(t.p-e.p)/mn),pTP:fp(t.p,c.s),pST:Math.round(Math.abs(l.p-e.p)/mn),pSP:fp(l.p,c.s),pWin:k.win,pLoss:k.loss,pOp:k.op}};
+function pdFill(skip){const v=PV();for(const k in v)if(k!==skip)$(k).value=v[k];$("pAl").checked=P.g.cfg.always;for(const b of $("pTf").querySelectorAll("input"))b.checked=!P.g.cfg.hide.includes(b.dataset.tf);pdSum()}
+function pdSum(){const{c,g}=P,z=sizeOf(g,c.s);$("pSum").textContent=`數量 ${z.qty}${z.capped?"（受槓桿上限限制）":""}\n停損虧損 ${(z.n*z.dl).toFixed(2)} USDT，獲利 ${(z.n*z.dt).toFixed(2)} USDT\n部位價值 ${(z.n*g.pts[0].p).toFixed(2)} USDT`;$("pErr").textContent="";P.bad=null;$("pOk").disabled=false;all()}
+function pdBad(id,m){P.bad=id;$("pErr").textContent=m;$("pOk").disabled=true}
+function pdInput(id){const{c,g}=P,k=g.cfg,s=g.type==="long"?1:-1,mn=tickOf(c.s),[e,t,l,r]=g.pts,v=+$(id).value,ok=$(id).value!==""&&isFinite(v),R=p=>onTick_(p,c.s);
+  if(P.bad&&P.bad!==id)pdFill(id); // 前一欄無效就先還原成有效值
+  if(id==="pUnit"){const o=k.unit,n=$(id).value;if(o!==n&&k.acc>0)k.risk=+(n==="$"?k.acc*k.risk/100:k.risk/k.acc*100).toFixed(4);k.unit=n}
+  else if(id==="pWin")k.win=$(id).value;else if(id==="pLoss")k.loss=$(id).value;
+  else if(id==="pOp"){if(!ok||v<0||v>100)return pdBad(id,"不透明度要在 0 到 100 之間");k.op=v}
+  else if(!ok||v<=0)return pdBad(id,"請輸入大於 0 的數字");
+  else if(id==="pAcc")k.acc=v;else if(id==="pLot")k.lot=v;else if(id==="pRisk")k.risk=v;else if(id==="pLev")k.lev=v;
+  else if(id==="pE"){const n=R(v),d=n-e.p;if(Math.min(t.p+d,l.p+d)<mn)return pdBad(id,"進場價太低，目標或停損會小於 0");e.p=r.p=n;t.p=R(t.p+d);l.p=R(l.p+d)}
+  else if(id==="pTT"||id==="pST"){const w=id==="pTT"?1:-1,p=e.p+s*w*Math.max(1,Math.round(v))*mn;if(p<mn)return pdBad(id,"Ticks 太大，價格會小於 0");(w>0?t:l).p=R(p)}
+  else if(id==="pTP"){const p=R(v);if((p-e.p)*s<=0)return pdBad(id,s>0?"目標價要高於進場價":"目標價要低於進場價");t.p=p}
+  else if(id==="pSP"){const p=R(v);if((e.p-p)*s<=0)return pdBad(id,s>0?"停損價要低於進場價":"停損價要高於進場價");l.p=p}
+  pdFill(id)}
+for(const id of["pAcc","pLot","pRisk","pUnit","pE","pLev","pTT","pTP","pST","pSP","pWin","pLoss","pOp"])$(id).oninput=()=>pdInput(id);
+$("pAl").onchange=()=>{P.g.cfg.always=$("pAl").checked;all()};
+$("pTf").onchange=e=>{const h=[...$("pTf").querySelectorAll("input")].filter(b=>!b.checked).map(b=>b.dataset.tf);if(h.length===Object.keys(TF).length){e.target.checked=true;$("pErr").textContent="至少要保留一個週期";return}$("pErr").textContent="";P.g.cfg.hide=h;all()};
+$("pTpl").onchange=()=>{const v=$("pTpl").value;$("pTpl").value="";if(P.bad)return;
+  if(v==="save"){S.posTpl=JSON.parse(JSON.stringify(P.g.cfg));keep();$("pTpl").options[0].textContent="已存成預設";setTimeout(()=>$("pTpl").options[0].textContent="範本",2000)}
+  else if(v==="load"){if(!S.posTpl){$("pErr").textContent="還沒有存過預設";return}P.g.cfg={...DEFCFG(),...JSON.parse(JSON.stringify(S.posTpl))};pdFill()}
+  else if(v==="reset"){delete S.posTpl;keep();P.g.cfg=DEFCFG();pdFill()}};
+function pdCancel(){if(!P)return;const{g}=P;g.pts=JSON.parse(P.pts);if(P.had)g.cfg=JSON.parse(P.cfg);else delete g.cfg;P=null;$("pd").close();all()}
+$("pNo").onclick=$("pdX").onclick=pdCancel;$("pd").oncancel=e=>{e.preventDefault();pdCancel()};
+$("pdF").onsubmit=e=>{e.preventDefault();if(!P||P.bad)return;undo.push(P.all);redo=[];P=null;save("draws",draws);$("pd").close();all()};
+{let d=null;const h=$("pdH"),w=$("pd");h.onpointerdown=e=>{if(e.target.closest("button"))return;const r=w.getBoundingClientRect();d=[e.clientX-r.left,e.clientY-r.top];h.setPointerCapture(e.pointerId)};
+  h.onpointermove=e=>{if(!d)return;w.style.margin="0";w.style.left=Math.max(60-w.offsetWidth,Math.min(innerWidth-60,e.clientX-d[0]))+"px";w.style.top=Math.max(0,Math.min(innerHeight-50,e.clientY-d[1]))+"px"};h.onpointerup=h.onpointercancel=()=>d=null}
+
+/* ---------- 重播 ---------- */
+let rpTm=null;
+function rpUI(){$("rp").style.display=RP||tool==="replay"?"flex":"none";$("replay").classList.toggle("on",!!RP||tool==="replay");$("rpT").textContent=RP?fdate(RP.t):"在圖上點一根 K 棒當起點";$("rpPlay").textContent=rpTm?"暫停":"播放";for(const k of["rpBack","rpPlay","rpFwd"])$(k).disabled=!RP}
+function rpStop(){clearInterval(rpTm);rpTm=null}
+async function startReplay(t){rpStop();RP={t};setTool("cursor");rpUI();await Promise.all(charts.map(async c=>{await c.ensure(t-200*c.ms_);if(RP)c.cutTo()}));rpUI();refreshSide()}
+function rpStep(n){if(!RP)return;const c=cur(),t=c.add(RP.t,n),F=c.full||c.bars,l=F.at(-1);if(!l)return;if(n>0&&t>c.add(l.t)||n>0&&t>Date.now()){rpStop();toast("已經播到最新的 K 棒");rpUI();return}if(t<=F[0].t)return;RP.t=t;charts.forEach(c=>c.cutTo());rpUI();if(S.tab==="plan")refreshSide()}
+function rpPlay(){if(rpTm)rpStop();else if(RP)rpTm=setInterval(()=>rpStep(1),1e3/S.speed);rpUI()}
+function rpEnd(){rpStop();RP=null;charts.forEach(c=>c.cutTo());setTool("cursor");rpUI();refreshSide()}
+$("replay").onclick=()=>{if(RP||tool==="replay")rpEnd();else{setTool("replay");rpUI()}};
+$("rpPick").onclick=()=>{rpStop();RP=null;charts.forEach(c=>c.cutTo());setTool("replay");rpUI()};
+$("rpBack").onclick=()=>{rpStop();rpStep(-1)};$("rpFwd").onclick=()=>{rpStop();rpStep(1)};$("rpPlay").onclick=rpPlay;$("rpX").onclick=rpEnd;
+$("rpSp").value=S.speed;$("rpSp").onchange=()=>{S.speed=+$("rpSp").value;keep();if(rpTm){rpStop();rpPlay()}};
+
+/* ---------- 下方列：區間、跳到、截圖 ---------- */
+for(const[t,tf,d]of[["1天","5m",1],["5天","15m",5],["1月","1h",30],["3月","4h",90],["6月","4h",182],["1年","1d",365],["全部","1w",0]]){const b=el("button","",t);b.title=t+"（"+tf+"）";b.onclick=async()=>{const c=cur();c.set(c.s,tf);refreshTop();refreshSide();await c.ready;if(!c.bars.length)return;const n=d?d*864e5/c.ms_:c.bars.length;await c.ensure(Date.now()-d*864e5);c.man=null;c.bw=Math.min(30,c.W/(n+6));c.right=c.bars.length+4;c.draw()};$("ranges").append(b)}
+$("goBtn").onclick=async()=>{const v=$("goto").value,c=cur();if(!v){$("goto").focus();return}const t=Date.parse(v+":00Z")-TZ;if(!isFinite(t))return;await c.ensure(t-100*c.ms_);if(!c.bars.length)return;if(t<c.bars[0].t)toast("這個時間太早，已跳到最早載入的 K 棒");c.man=null;c.right=Math.min(c.bars.length+6,c.IT(Math.max(t,c.bars[0].t))+c.W/c.bw/2);c.draw()};
+$("shot").onclick=()=>{const c=cur(),k=devicePixelRatio||1,o=document.createElement("canvas");if(!c.bars.length)return;o.width=c.cv.width;o.height=c.cv.height;const x=o.getContext("2d");x.fillStyle=getComputedStyle(c.cell).backgroundColor;x.fillRect(0,0,o.width,o.height);x.drawImage(c.cv,0,0);x.scale(k,k);x.fillStyle="#e6eaf0";x.font='600 14px "Segoe UI","Microsoft JhengHei",sans-serif';x.fillText(`${nm(c.s)}/USDT  ${tfN(c.tf)}  收 ${fp(c.bars.at(-1).c,c.s)}  ${fdate(RP?RP.t:Date.now())}`,12,22);
+  o.toBlob(b=>dl(b,`${nm(c.s)}_${tfN(c.tf)}_${fdate(Date.now()).replace(/\D/g,"")}.png`))};
+function dl(b,n){const a=el("a");a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function resetView(c){c.man=null;c.bw=7;c.right=c.bars.length+6;c.draw()}
+
+/* ---------- 右鍵選單 ---------- */
+function openMenu(c,m,X,Y){setActive(c.i);const p=c.at(m).p,o=$("cm"),h=c.hit(m);o.textContent="";const add=(t,f)=>{const b=el("button","",t);b.setAttribute("role","menuitem");b.onclick=()=>{o.style.display="none";f()};o.append(b)};
+  if(h){c.sel=h.g.id;c.draw();if(c.isPos(h.g))add("部位設定",()=>openPos(c,h.g));add("複製畫線",dupSel);add(h.g.lock?"解除鎖定":"鎖定這條線",lockSel);add("刪除畫線",delSel)}
+  add("複製價格 "+fp(p,c.s),()=>navigator.clipboard?.writeText(fp(p,c.s)).then(()=>toast("已複製 "+fp(p,c.s)),()=>toast("瀏覽器不允許複製")));
+  add(`在 ${fp(p,c.s)} 設警報`,()=>addAlert(c.s,p));
+  for(const[k,t]of[["long","在這裡放做多部位"],["short","在這裡放做空部位"]])add(t,()=>{c.sel=commit(c.s,Object.assign(c.makePos(k,c.at(m)),S.posTpl?{cfg:JSON.parse(JSON.stringify(S.posTpl))}:{}))});
+  add("從這根開始重播",()=>startReplay(c.add(c.bars[Math.max(0,Math.min(c.bars.length-1,Math.round(c.I(m.x))))].t)));
+  add("重設檢視",()=>resetView(c));
+  o.style.display="flex";o.style.left=Math.min(X,innerWidth-o.offsetWidth-6)+"px";o.style.top=Math.min(Y,innerHeight-o.offsetHeight-6)+"px"}
+addEventListener("pointerdown",e=>{if(!$("cm").contains(e.target))$("cm").style.display="none"},true);
+addEventListener("keydown",e=>{if(e.key==="Escape")$("cm").style.display="none"});
+function askText(t,v,f){$("askT").textContent=t;$("askI").value=v;const d=$("ask");d.returnValue="";d.showModal();$("askN").onclick=()=>d.close("no");d.querySelector("form").onsubmit=e=>{e.preventDefault();const s=$("askI").value.trim();d.close();if(s)f(s.slice(0,200))};d.oncancel=()=>{};d.onclose=()=>{if(tool==="text"&&!S.keepDraw)setTool("cursor")}}
+
+/* ---------- 選取畫線時的小工具列 ---------- */
+const selG=()=>{const c=cur();return c&&c.sel?(draws[c.s]||[]).find(g=>g.id===c.sel):null};
+function edit(f){const g=selG();if(!g)return;undo.push(JSON.stringify(draws));redo=[];f(g);save("draws",draws);miniKey="";all()}
+function delSel(){const g=selG(),c=cur();if(!g)return;if(g.lock||S.lockAll){toast("畫線已鎖定，先解除鎖定才能刪除");return}edit(()=>{draws[c.s]=draws[c.s].filter(q=>q!==g)});c.sel=null;all()}
+function dupSel(){const g=selG(),c=cur();if(!g)return;const n=JSON.parse(JSON.stringify(g));delete n.lock;n.pts=n.pts.map(p=>{const q=c.xy(p);return c.at({x:q[0]+(g.type==="hline"?0:20),y:q[1]+(g.type==="vline"?0:20)},g.type==="brush"?"free":true)});if(c.isPos(n)){n.pts[1].t=n.pts[2].t=n.pts[0].t;n.pts[3].p=n.pts[0].p}c.sel=commit(c.s,n)}
+function lockSel(){edit(g=>g.lock=!g.lock)}
+let miniKey="";
+function syncMini(){const g=selG(),c=cur(),M=$("mt"),key=g&&!c.hidden(g)&&!$("pd").open?[g.id,g.lock,JSON.stringify(g.st)].join():"";if(key===miniKey&&key)return;if(!key){miniKey="";M.style.display="none";return}miniKey=key;
+  M.replaceChildren(M.grip);const st=g.st||{},B=(t,f)=>{const b=el("button","",t);b.onclick=f;M.append(b);return b};
+  if(!c.isPos(g)&&g.type!=="measure"){const k=el("input");k.type="color";k.value=st.c||C.draw;k.title="顏色";k.onchange=()=>edit(g=>g.st={...g.st,c:k.value});M.append(k);
+    const Z=(n,o,f,t)=>{const e=el("select");e.setAttribute("aria-label",t);o.forEach(([v,l])=>e.add(new Option(l,v)));e.value=n;e.onchange=()=>edit(g=>g.st={...g.st,[f]:+e.value});M.append(e)};
+    if(g.type!=="text"){Z(st.w||1.4,[[1.4,"細"],[2.2,"中"],[3.5,"粗"]],"w","粗細");if(["trend","hline","hray","vline","ext","channel","path","brush"].includes(g.type))Z(st.d||0,[[0,"實線"],[1,"虛線"],[2,"點線"]],"d","線型")}}
+  if(g.type==="text")B("改文字",()=>askText("修改文字",g.txt,t=>edit(g=>g.txt=t)));
+  if(c.isPos(g))B("設定",()=>openPos(c,g));
+  if(["trend","hline","hray","ext"].includes(g.type))B("警報",()=>lineAlert(c,g));
+  B("複製",dupSel);B(g.lock?"解鎖":"鎖定",lockSel);B("刪除",delSel);M.style.display="flex";M.place()}
+{const M=$("mt"),h=el("div","grip");h.innerHTML='<svg viewBox="0 0 10 20"><path d="M3 4h0M8 4h0M3 10h0M8 10h0M3 16h0M8 16h0"/></svg>';M.grip=h;
+  M.place=()=>{const m=$("main");M.style.left=Math.max(0,Math.min(m.clientWidth-M.offsetWidth,S.mtPos[0]))+"px";M.style.top=Math.max(0,Math.min(m.clientHeight-M.offsetHeight,S.mtPos[1]))+"px"};let d=null;
+  h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);d=[e.clientX-M.offsetLeft,e.clientY-M.offsetTop];e.preventDefault()};h.onpointermove=e=>{if(d){S.mtPos=[e.clientX-d[0],e.clientY-d[1]];M.place()}};h.onpointerup=h.onpointercancel=()=>{if(d){d=null;S.mtPos=[M.offsetLeft,M.offsetTop];keep()}}}
+
+/* ---------- 全市場篩選 ---------- */
+for(const t in TF)$("scTf").add(new Option(tfN(t),t));$("scTf").value="1h";
+let scRun=0;
+$("scGo").onclick=async()=>{const b=$("scGo"),o=$("scOut");if(scRun){scRun=0;return}const id=scRun=Date.now(),tf=$("scTf").value,n=+$("scN").value,all_=Object.keys(info).filter(s=>tick[s]);if(!all_.length){scRun=0;toast("行情還在載入，請稍候");return}
+  const need={ma:$("scMa").checked,br:$("scBr").checked,sd:+$("scSd").value,ch:$("scCh").checked,near:parseFloat($("scNear").value)},chs=all_.map(s=>tick[s].ch).sort((x,y)=>y-x),top=chs[Math.floor(chs.length*.1)],Q=all_.sort((x,y)=>tick[y].q-tick[x].q).slice(0,n),tot=Q.length,hit=[];let done=0,fail=0,stop="";
+  const len=Math.max(260,S.sdN+20,S.atrN+20),show=()=>{o.textContent="";o.append(el("p","note",`${scRun===id?"篩選中":stop||"完成"}：${done} / ${tot}，符合 ${hit.length} 檔${fail?`，${fail} 檔讀取失敗`:""}`));
+    if(hit.length){const h=el("div","sr dim");h.style.cursor="default";h.append(el("span","","標的"),el("span","","量"),el("span","","24h"));o.append(h)}
+    for(const r of hit.sort((x,y)=>y.sd-x.sd||y.ch-x.ch)){const e=el("div","sr");e.append(el("span","",nm(r.s)+(r.br?"　突破":"")),el("span","",r.sd?r.sd+"σ":"–"),el("span",r.ch>=0?"up":"down",(r.ch>=0?"+":"")+r.ch.toFixed(1)+"%"));e.title=`離 MA60 ${r.d.toFixed(1)} ATR`;e.onclick=()=>{const c=cur();if(c.tf!==tf)c.set(r.s,tf);pick(r.s)};o.append(e)}};
+  b.textContent="停止";show();
+  const work=async()=>{while(Q.length&&scRun===id){const s=Q.shift();try{const B=(await api(`klines?symbol=${encodeURIComponent(s)}&interval=${tf}&limit=${len}`)).map(toBar),i=B.length-2;if(i>=60){const d=compute(B,TF[tf]),ma=d.ma30[i]>d.ma45[i]&&d.ma45[i]>d.ma60[i],br=[i,i-1,i-2].some(j=>d.sig.has(j)),sd=Math.max(...d.sd.slice(i-4,i+1)),D=(B[i].c-d.ma60[i])/(d.atr[i]||1),ch=tick[s].ch;
+        if((!need.ma||ma)&&(!need.br||br)&&sd>=need.sd&&(!need.ch||ch>=top)&&(!(need.near>=0)||Math.abs(D)<=need.near))hit.push({s,sd,br,ch,d:D})}}
+      catch(e){fail++;if(/4(18|29)/.test(e.message)){stop="幣安限制請求次數，已停止，請過幾分鐘再試";scRun=0}}done++;if(done%5===0&&scRun===id)show()}};
+  await Promise.all(Array.from({length:6},work));if(scRun!==id&&!stop)stop="已停止";scRun=0;b.textContent="開始篩選";show()};
+
+/* ---------- 標準圖比對 ---------- */
+// 分數算法和 scan_realtime.py 相同：三條均線各自標準化 → DTW 距離 → 100·e^(−距離/25)
+const zn=a=>{let m=0,s=0;for(const x of a)m+=x;m/=a.length;for(const x of a)s+=(x-m)**2;s=Math.sqrt(s/a.length);return a.map(x=>(x-m)/(s+1e-9))};
+const resamp=(a,n)=>a.length===n?a:Array.from({length:n},(_,i)=>{const p=i*(a.length-1)/(n-1),k=Math.min(a.length-2,Math.floor(p)),f=p-k;return a[k]*(1-f)+a[k+1]*f});
+const joint=m=>{const v=m.flat(),lo=Math.min(...v),hi=Math.max(...v);return m.map(a=>a.map(x=>(x-lo)/(hi-lo+1e-9)))};
+function dtw(A,B,s,e){const n=e-s;let p=new Float64Array(n+1).fill(Infinity);p[0]=0;
+  for(let i=1;i<=n;i++){const q=new Float64Array(n+1).fill(Infinity),a0=A[0][s+i-1],a1=A[1][s+i-1],a2=A[2][s+i-1];
+    for(let j=1;j<=n;j++){const k=s+j-1;q[j]=Math.hypot(a0-B[0][k],a1-B[1][k],a2-B[2][k])+Math.min(p[j],p[j-1],q[j-1])}p=q}
+  return p[n]}
+function tplScore(t,cand){ // t.m、cand：[MA30[],MA45[],MA60[]]，由舊到新
+  const N=t.c?t.n:60,T=t.m.map(a=>resamp(a,N)),K=cand.map(a=>resamp(a,N)),A=T.map(zn),B=K.map(zn),sim=(s,e)=>100*Math.exp(-dtw(A,B,s,e)/25);
+  const a=Math.round(N/3),b=Math.round(N*2/3),r={sim:sim(0,N),seg:[sim(0,a),sim(a,b),sim(b,N)]};let q=0;
+  for(let k=0;k<3;k++){let x=0;for(let i=0;i<N;i++)x+=A[k][i]*B[k][i];q+=x/N}r.corr=Math.max(0,q/3);
+  if(t.c){const x=joint(T),y=joint(K);let z=0;for(let k=0;k<3;k++)for(let i=0;i<N;i++)z+=(x[k][i]-y[k][i])**2;r.ok=r.sim>=t.th&&Math.sqrt(z/N/3)<=.054&&y[0][0]<=.13}
+  else r.ok=r.sim>=t.th&&r.corr>=.55&&r.seg[0]>=55&&r.seg[1]>=58&&r.seg[2]>=68;
+  return r}
+// 從圖片描出三條均線：每欄找接近指定顏色的細線段，再用動態規劃挑最連續的一條
+const TCOL=[["TradingView 綠紅藍",["#4caf50","#ff5252","#2962ff"]],["掃圖程式 綠紅青",["#00ff00","#ff0000","#00ffff"]],["經典 黃粉藍",["#f2c14e","#e67ea3","#5b9cf6"]]];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function traceLine(d,W,H,x0,x1,col){const[R,G,B]=rgb(col),C=[];
+  for(let x=x0;x<=x1;x++){const c=[];let s=-1,w=0,wy=0;
+    for(let y=0;y<=H;y++){let k=0;if(y<H){const p=(y*W+x)*4,q=Math.hypot(d[p]-R,d[p+1]-G,d[p+2]-B);if(q<85)k=86-q}
+      if(k){if(s<0){s=y;w=wy=0}w+=k;wy+=k*y}else if(s>=0){if(y-s<=Math.max(14,H*.03))c.push({y:wy/w,g:Math.min(1,w/60),s:0,f:null,x});s=-1}}
+    C.push(c)}
+  let best=null;for(let i=0;i<C.length;i++)for(const c of C[i]){c.s=c.g*6;for(let j=i-1;j>=0&&j>=i-60;j--)for(const p of C[j]){const g=i-j,dy=Math.abs(c.y-p.y);if(dy>6*g+4)continue;const v=p.s+c.g*6-dy*.7-(g-1)*1.2;if(v>c.s){c.s=v;c.f=p}}if(!best||c.s>best.s)best=c}
+  const L=[];for(let c=best;c;c=c.f)L.push([c.x,c.y]);return L.reverse()}
+const traceAll=(d,W,H,x0,x1,cols)=>cols.map(c=>traceLine(d,W,H,x0,x1,c));
+const lineAt=(L,x)=>{let i=L.findIndex(p=>p[0]>=x);if(i<0)return L.at(-1)[1];if(i===0||L[i][0]===x)return L[i][1];const a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
+// 由成交量柱的間距估每根 K 棒寬度（像素），看不出來回傳 0
+function barWidth(d,W,H,x0,x1){const n=x1-x0;if(n<80)return 0;const e=new Float64Array(n);
+  for(let y=Math.floor(H*.5);y<H*.9;y++)for(let i=0;i<n;i++){const p=(y*W+x0+i)*4;let q=0;for(let k=0;k<3;k++)q+=Math.abs(d[p+k]-d[p+4+k]);if(q>40)e[i]++}
+  const cap=[...e].sort((a,b)=>a-b)[Math.floor(n*.95)]||1;let m=0;for(let i=0;i<n;i++){e[i]=Math.min(e[i],cap);m+=e[i]}m/=n;
+  const P=T=>{let a=0,b=0;for(let i=0;i<n;i++){const w=2*Math.PI*i/T;a+=(e[i]-m)*Math.cos(w);b+=(e[i]-m)*Math.sin(w)}return a*a+b*b};
+  let v=0;for(const x of e)v+=(x-m)**2;const L=[];for(let T=3;T<40;T*=1+T/n/4)L.push([T,P(T)]);const mx=Math.max(...L.map(x=>x[1]));barWidth.q=mx/(v*n);if(!(v>0)||mx/(v*n)<.015)return 0;
+  let r=L.find(x=>x[1]===mx);const dbl=L.filter(x=>Math.abs(x[0]-2*r[0])<r[0]*.04).sort((a,b)=>b[1]-a[1])[0];if(dbl&&dbl[1]>mx*.35)r=dbl;return r[0]}
+const TPL0=[{"name":"STBL 30m","n":60,"th":78,"m":[[0.0171,0.0211,0.0253,0.0307,0.0386,0.0451,0.051,0.0619,0.0883,0.1205,0.1549,0.1984,0.2308,0.2619,0.2921,0.3208,0.3469,0.3727,0.4006,0.4299,0.4611,0.484,0.5085,0.538,0.5682,0.5957,0.6244,0.6509,0.6767,0.7033,0.7238,0.7435,0.7626,0.7879,0.8109,0.8327,0.8561,0.8773,0.8865,0.8882,0.8854,0.877,0.8805,0.8863,0.8933,0.8984,0.9059,0.9181,0.9212,0.9213,0.9171,0.9215,0.9282,0.931,0.935,0.9427,0.9525,0.9648,0.9821,1.0],[0.0,0.0047,0.0096,0.0138,0.0212,0.0273,0.0322,0.0393,0.0568,0.0778,0.1008,0.1285,0.1498,0.1702,0.1893,0.2072,0.2238,0.2394,0.2585,0.2788,0.3019,0.3202,0.3382,0.3605,0.3833,0.4042,0.4249,0.4437,0.4627,0.4821,0.5006,0.5172,0.5343,0.5543,0.5741,0.5908,0.6073,0.627,0.6481,0.6679,0.6864,0.7084,0.7311,0.7539,0.777,0.7947,0.8137,0.8346,0.8522,0.8672,0.8833,0.9005,0.9157,0.9223,0.9263,0.9294,0.9276,0.9331,0.9428,0.9541],[0.0058,0.0058,0.0086,0.0095,0.013,0.0161,0.0193,0.0255,0.0369,0.0516,0.0682,0.0889,0.1039,0.1189,0.1329,0.1468,0.1608,0.1741,0.1889,0.2057,0.2244,0.2388,0.2521,0.2688,0.2856,0.3013,0.3158,0.3298,0.3437,0.3575,0.3705,0.3823,0.394,0.4093,0.4248,0.4389,0.4536,0.4696,0.4874,0.5043,0.5202,0.5377,0.5557,0.5741,0.5927,0.6096,0.6264,0.6454,0.6609,0.6756,0.6891,0.7027,0.7184,0.7345,0.7516,0.7692,0.7885,0.8078,0.8294,0.8517]]},{"name":"SOL 4h","n":60,"th":78,"m":[[0.148,0.1838,0.216,0.2489,0.2753,0.3005,0.3263,0.3527,0.3871,0.424,0.4567,0.4872,0.5152,0.5446,0.5729,0.6052,0.6364,0.6678,0.6983,0.7285,0.7556,0.7826,0.8103,0.8378,0.8609,0.8794,0.8949,0.904,0.9154,0.9283,0.931,0.9326,0.9402,0.9454,0.9541,0.9636,0.9741,0.9806,0.9782,0.9724,0.9718,0.9751,0.9845,0.9911,1.0,0.9983,0.9976,0.9952,0.9933,0.9932,0.989,0.9868,0.978,0.9707,0.9609,0.9487,0.9391,0.9384,0.94,0.9412],[0.0634,0.0888,0.1119,0.1338,0.1522,0.1692,0.188,0.2076,0.2327,0.2587,0.2812,0.3032,0.323,0.3433,0.3638,0.3861,0.4087,0.4321,0.4558,0.4779,0.5001,0.5228,0.5483,0.5739,0.6002,0.626,0.6487,0.6716,0.6926,0.7146,0.7367,0.7598,0.7839,0.8058,0.8273,0.8463,0.8658,0.8808,0.8948,0.9046,0.9126,0.9227,0.9309,0.9414,0.9529,0.953,0.9512,0.9515,0.9521,0.9565,0.9591,0.9631,0.9652,0.963,0.9582,0.954,0.95,0.9537,0.9563,0.9602],[0.0,0.019,0.0355,0.0526,0.0672,0.0807,0.0955,0.1112,0.1314,0.1531,0.1728,0.192,0.2097,0.2281,0.2447,0.2631,0.2813,0.3,0.3178,0.3349,0.3518,0.37,0.3906,0.4114,0.4322,0.4521,0.4704,0.4883,0.5047,0.5223,0.5395,0.5582,0.5781,0.5971,0.6147,0.6321,0.6502,0.6666,0.6826,0.6982,0.7142,0.7311,0.7498,0.7678,0.7865,0.8018,0.817,0.8315,0.8458,0.8608,0.8723,0.8847,0.8942,0.9043,0.9109,0.9141,0.917,0.9212,0.9277,0.9348]]},{"name":"FLOCK 30m","n":60,"th":78,"m":[[0.047,0.0636,0.1027,0.1418,0.1748,0.2095,0.2442,0.2837,0.3187,0.3538,0.384,0.4147,0.4493,0.4743,0.5026,0.5328,0.5642,0.6009,0.638,0.669,0.6969,0.7227,0.7565,0.7924,0.821,0.8525,0.8803,0.9,0.923,0.944,0.9621,0.9798,0.9726,0.9641,0.9665,0.9694,0.9718,0.9653,0.9621,0.9613,0.9617,0.9649,0.9702,0.9702,0.969,0.9669,0.9641,0.9609,0.9549,0.9617,0.9698,0.973,0.9673,0.9581,0.9553,0.952,0.9496,0.9484,0.9601,0.9802],[0.0,0.0073,0.0309,0.0575,0.0793,0.1013,0.1231,0.151,0.1728,0.1973,0.2204,0.2446,0.2663,0.2849,0.3058,0.3281,0.3526,0.3797,0.4082,0.4364,0.463,0.4888,0.5171,0.5456,0.5681,0.5923,0.6157,0.6412,0.6638,0.6815,0.6998,0.7192,0.7377,0.7544,0.7705,0.7874,0.8035,0.8199,0.8366,0.856,0.8732,0.8909,0.9051,0.9145,0.9288,0.9414,0.953,0.9519,0.9503,0.961,0.9699,0.9747,0.9729,0.9718,0.9691,0.971,0.9723,0.9739,0.9876,1.0],[0.0434,0.0474,0.0634,0.0789,0.0888,0.0992,0.1093,0.1232,0.1345,0.148,0.1603,0.1722,0.1847,0.1954,0.2085,0.2226,0.2381,0.2567,0.2784,0.2994,0.3185,0.3369,0.3592,0.3794,0.3971,0.4175,0.4379,0.456,0.4743,0.4893,0.5046,0.5217,0.5376,0.5529,0.5707,0.5894,0.608,0.6245,0.6404,0.6576,0.6729,0.6898,0.7098,0.7223,0.7358,0.7499,0.7642,0.7809,0.7964,0.8154,0.8333,0.8478,0.8619,0.8752,0.8881,0.9022,0.9149,0.9242,0.9415,0.9621]]},{"name":"AVA 1h","n":60,"th":78,"m":[[0.0,0.0322,0.0651,0.1011,0.1287,0.1528,0.1851,0.2167,0.2523,0.2859,0.3246,0.3668,0.4042,0.4435,0.4808,0.5171,0.5565,0.5985,0.6347,0.6668,0.698,0.7265,0.7664,0.8039,0.84,0.8696,0.8942,0.9212,0.9418,0.9567,0.9647,0.9744,0.9851,0.9929,1.0,1.0,0.9908,0.9877,0.9813,0.9787,0.9761,0.9777,0.9784,0.9747,0.9804,0.9908,0.9957,0.9927,0.9901,0.986,0.9725,0.9648,0.9435,0.9259,0.9139,0.9099,0.9132,0.9112,0.9122,0.9113],[0.0253,0.0383,0.0491,0.0641,0.0765,0.0899,0.1088,0.1206,0.1379,0.1522,0.167,0.1863,0.2067,0.2309,0.2568,0.2819,0.3088,0.3399,0.3721,0.3991,0.425,0.4454,0.4753,0.5053,0.5336,0.5623,0.5897,0.6195,0.6495,0.6788,0.706,0.7332,0.7593,0.7805,0.7979,0.8089,0.8229,0.8385,0.8531,0.8695,0.8845,0.9027,0.9163,0.9239,0.9331,0.9424,0.9511,0.9583,0.9647,0.9706,0.9714,0.9652,0.9599,0.9543,0.9523,0.9526,0.954,0.9575,0.962,0.9659],[0.123,0.1257,0.1284,0.1325,0.1363,0.1393,0.147,0.1542,0.1636,0.1736,0.1822,0.1941,0.2034,0.2125,0.2214,0.2304,0.2442,0.2592,0.2766,0.2923,0.3098,0.3231,0.3386,0.3563,0.3714,0.3847,0.3986,0.4176,0.4385,0.4614,0.4823,0.5033,0.5251,0.547,0.5643,0.5764,0.588,0.6022,0.6168,0.6323,0.6503,0.6722,0.6913,0.7091,0.7306,0.754,0.7761,0.7956,0.8124,0.8264,0.8352,0.8457,0.855,0.8649,0.8769,0.8898,0.9037,0.9162,0.927,0.934]]},{"name":"XLM 1h","n":24,"th":80,"m":[[0.0,0.0079,0.0353,0.0664,0.0958,0.1195,0.1564,0.1911,0.2308,0.2573,0.2871,0.3253,0.3843,0.4461,0.5099,0.5633,0.6198,0.6684,0.7197,0.7619,0.8101,0.8665,0.9305,1.0],[0.0289,0.0299,0.0433,0.0599,0.0794,0.0947,0.1192,0.1433,0.1694,0.1881,0.2087,0.2332,0.2712,0.3115,0.3525,0.3849,0.4219,0.4535,0.488,0.5127,0.5426,0.5769,0.6154,0.659],[0.0567,0.0621,0.0771,0.0935,0.1105,0.1233,0.1409,0.1549,0.1702,0.1806,0.1907,0.2055,0.2313,0.2595,0.2883,0.3104,0.335,0.3549,0.3777,0.3961,0.4182,0.4439,0.4735,0.5059]],"c":1}];
+const tplOk=t=>t&&typeof t.name==="string"&&t.n>=10&&t.n<=400&&t.th>=1&&t.th<=100&&Array.isArray(t.m)&&t.m.length===3&&t.m.every(a=>Array.isArray(a)&&a.length===t.m[0].length&&a.length>=10&&a.length<=400&&a.every(Number.isFinite));
+const tplLoad=()=>{const a=load("tpls",null);return Array.isArray(a)?a.filter(tplOk).slice(0,40).map(t=>({id:String(t.id),name:t.name.slice(0,40),n:Math.round(t.n),th:+t.th,on:t.on!==false,c:t.c?1:0,m:t.m,img:typeof t.img==="string"&&t.img.startsWith("data:image/")?t.img:""})):TPL0.map(t=>({c:0,...t,id:"b"+t.name,on:true,img:""}))};
+let tpls=tplLoad(),tplSel=null,tplRun=0,tplHits=null;
+const tplSave=()=>save("tpls",tpls);
+S.tplLg??=true;
+const candOf=(c,n,e)=>{const d=c.ind;e??=c.bars.length-1;return !d||e-n+1<59||e>=c.bars.length?null:["ma30","ma45","ma60"].map(k=>d[k].slice(e-n+1,e+1))};
+const scoreOf=(t,c,e)=>{const k=candOf(c,t.n,e);return k&&tplScore(t,k)};
+function tplBest(c){let b=null;for(const t of tpls){const r=scoreOf(t,c);if(r&&(!b||r.sim>b.sim))b={t,...r}}return b}
+// 收盤時檢查：上一根還沒達標、這一根達標才提醒，避免每根都響
+function tplAlert(c,e){for(const t of tpls)if(t.on&&scoreOf(t,c,e)?.ok&&!scoreOf(t,c,e-1)?.ok)notify(`${nm(c.s)} ${tfN(c.tf)} 像標準圖「${t.name}」${Math.floor(scoreOf(t,c,e).sim)}%`)}
+function tplDraw(cv,sets,pad_=6){const w=cv.clientWidth||+cv.dataset.w,h=cv.clientHeight||+cv.dataset.h,r=devicePixelRatio||1;cv.width=w*r;cv.height=h*r;const x=cv.getContext("2d");x.scale(r,r);
+  for(const[m,dash,a]of sets){const j=joint(m);x.setLineDash(dash?[4,3]:[]);x.globalAlpha=a;x.lineWidth=dash?1.2:1.6;j.forEach((L,k)=>{x.strokeStyle=C[["ma30","ma45","ma60"][k]];x.beginPath();L.forEach((v,i)=>x.lineTo(pad_+(w-2*pad_)*i/(L.length-1),h-pad_-(h-2*pad_)*v));x.stroke()})}}
+const tplWord=(t,r)=>r.ok?"很像，達到提醒標準":!t.c&&r.corr<.55?"形狀走法不同":r.sim>=t.th?"整體像，但有一段對不上":r.sim>=t.th-15?"有點像":"不像";
+function renderTpl(){const o=$("tpList");o.textContent="";
+  if(!tpls.length)o.append(el("p","note","還沒有標準圖。"));
+  for(const t of tpls){const r=el("div","tpr"+(t.id===tplSel?" on":"")),cv=el("canvas");cv.dataset.w=70;cv.dataset.h=36;r.append(cv,el("span","tpn",t.name),el("b","tps","–"));r.dataset.id=t.id;r.tabIndex=0;r.setAttribute("role","button");
+    r.onclick=()=>{tplSel=tplSel===t.id?null:t.id;tplHits=null;tplRun=0;renderTpl()};r.onkeydown=e=>{if(e.key==="Enter"){e.stopPropagation();r.click()}};o.append(r);tplDraw(cv,[[t.m,0,1]],3);
+    if(t.id===tplSel)o.append(tplDetail(t))}
+  tplUpd();if(tplHits)showHits()}
+function tplDetail(t){const b=el("div","tpd"),f=(txt,e,id)=>{const r=el("div","f"),l=el("label","",txt);l.htmlFor=e.id=id;r.append(l,e);return r};
+  const cv=el("canvas","tpo");cv.id="tpCv";b.append(cv,el("p","note","虛線是標準圖，實線是現在的圖。"));const sc=el("div");sc.id="tpSc";b.append(sc);
+  if(t.img){const d=el("details"),i=el("img");i.src=t.img;i.alt="標準圖原圖";d.append(el("summary","","看原圖"),i);b.append(d)}
+  const go=el("button","wide",tplRun?"停止":"用這張掃全市場");go.id="tpGo";go.onclick=()=>tplScan(t);const n=el("select");for(const v of[50,100,200,400])n.add(new Option("成交額前 "+v,v,v===100,v===(S.tplN||100)));n.onchange=()=>{S.tplN=+n.value;keep()};
+  b.append(f("掃描範圍",n,"tpN"),go);const h=el("div");h.id="tpHits";b.append(h);
+  const name=el("input");name.maxLength=40;name.value=t.name;name.onchange=()=>{t.name=name.value.trim()||t.name;tplSave();renderTpl()};
+  const th=el("input");th.type="number";th.min=1;th.max=100;th.value=t.th;th.onchange=()=>{const v=+th.value;if(!(v>=1&&v<=100)){th.value=t.th;toast("請輸入 1 到 100 之間的數字");return}t.th=v;tplSave();tplUpd()};
+  const on=el("input");on.type="checkbox";on.checked=t.on;on.onchange=()=>{t.on=on.checked;tplSave();if(t.on)askNotify()};
+  const del=el("button","wide","刪除這張");del.onclick=()=>{if(!confirm(`要刪除標準圖「${t.name}」嗎？`))return;tpls=tpls.filter(x=>x!==t);tplSel=null;tplRun=0;tplHits=null;tplSave();renderTpl()};
+  b.append(f("名稱",name,"tpName"),f("幾 % 以上算像",th,"tpTh"),f("達標時提醒",on,"tpOn"),el("p","note",`和目前圖表最近 ${t.n} 根比對。`),del);return b}
+function tplUpd(){if(S.tab!=="tpl")return;const c=cur();$("tpNow").textContent=`目前圖表：${nm(c.s)} ${tfN(c.tf)}`;
+  for(const r of $("tpList").querySelectorAll(".tpr")){const t=tpls.find(x=>x.id===r.dataset.id),q=t&&scoreOf(t,c),e=r.querySelector(".tps");e.textContent=q?Math.floor(q.sim)+"%":"–";e.className="tps "+(q?q.ok?"up":q.sim>=t.th-15?"":"dim":"dim");e.title=q?"":"K 棒不足"}
+  const t=tpls.find(x=>x.id===tplSel),s=$("tpSc");if(!t||!s)return;const k=candOf(c,t.n),q=k&&tplScore(t,k);tplDraw($("tpCv"),k?[[t.m,1,.75],[k,0,1]]:[[t.m,1,.75]]);
+  if(!q){s.replaceChildren(el("p","note",`K 棒不足 ${t.n+59} 根，不能比對。`));return}
+  s.replaceChildren(kv("相似度",Math.floor(q.sim)+"%",q.ok?"up":""),kv("判斷",tplWord(t,q),q.ok?"up":""),kv("前／中／後段",q.seg.map(x=>Math.floor(x)+"%").join("／")),kv("走法一致度",Math.floor(q.corr*100)+"%"))}
+function showHits(){const o=$("tpHits");if(!o||!tplHits)return;const{L,done,tot,fail,msg,tf}=tplHits;o.textContent="";o.append(el("p","note",`${msg}：${done} / ${tot}，達標 ${L.filter(x=>x.ok).length} 檔${fail?`，${fail} 檔讀取失敗`:""}${L.length?"。下面是最像的 20 檔":""}`));
+  for(const r of[...L].sort((x,y)=>y.ok-x.ok||y.sim-x.sim).slice(0,20)){const e=el("div","sr");e.append(el("span","",nm(r.s)),el("span",r.ok?"up":"dim",r.ok?"✓ 達標":""),el("span",r.ok?"up":"",Math.floor(r.sim)+"%"));e.onclick=()=>{const c=cur();if(c.tf!==tf)c.set(r.s,tf);pick(r.s);refreshTop();setTimeout(tplUpd,800)};o.append(e)}}
+async function tplScan(t){if(tplRun){tplRun=0;return}if(scRun){toast("「篩選」頁還在跑，請先等它完成");return}
+  const id=tplRun=Date.now(),tf=cur().tf,Q=Object.keys(info).filter(s=>tick[s]).sort((x,y)=>tick[y].q-tick[x].q).slice(0,S.tplN||100);if(!Q.length){tplRun=0;toast("行情還在載入，請稍候");return}
+  const H=tplHits={L:[],done:0,tot:Q.length,fail:0,msg:`${tfN(tf)} 掃描中`,tf},mine=()=>tplHits===H;$("tpGo").textContent="停止";showHits();
+  const work=async()=>{while(Q.length&&tplRun===id){const s=Q.shift();try{const c=(await api(`klines?symbol=${encodeURIComponent(s)}&interval=${tf}&limit=${t.n+60}`)).map(k=>+k[4]);if(c.length>=t.n+59)H.L.push({s,...tplScore(t,[30,45,60].map(n=>sma(c,n).slice(-t.n)))})}
+    catch(e){H.fail++;if(/4(18|29)/.test(e.message)){H.msg="幣安限制請求次數，已停止，請過幾分鐘再試";tplRun=0}}H.done++;if(mine()&&H.done%10===0)showHits()}};
+  await Promise.all(Array.from({length:6},work));if(H.msg.endsWith("掃描中"))H.msg=tplRun===id?`${tfN(tf)} 完成`:"已停止";if(tplRun===id)tplRun=0;if(mine()){showHits();if($("tpGo"))$("tpGo").textContent="用這張掃全市場"}}
+const tplAdd=t=>{if(tpls.length>=40){toast("標準圖最多 40 張，請先刪掉不用的");return false}tpls.push({id:"u"+Date.now(),th:78,on:true,c:0,img:"",...t});tplSel=tpls.at(-1).id;tplHits=null;tplSave();askNotify();tab("tpl");$("tpList").querySelector(".on")?.scrollIntoView({block:"start"});return true};
+$("tpCur").onclick=()=>{const c=cur(),n=Math.round(+$("tpBars").value);if(!(n>=20&&n<=300)){toast("根數請輸入 20 到 300");return}if(!c.ind)return;const e=Math.min(c.bars.length-1,Math.floor(c.right)-1),k=candOf(c,n,e);if(!k){toast("這個位置的 K 棒不足，請往右移或減少根數");return}
+  if(tplAdd({name:`${nm(c.s)} ${tfN(c.tf)} ${fdate(c.bars[e].t).slice(5,16)}`,n,m:joint(k).map(a=>a.map(x=>+x.toFixed(4)))}))toast("已加入標準圖")};
+$("tpBack").onclick=()=>{const miss=TPL0.filter(t=>!tpls.some(x=>x.id==="b"+t.name));if(!miss.length){toast("內建的 5 張都還在");return}tpls.push(...miss.map(t=>({c:0,...t,id:"b"+t.name,on:true,img:""})));tplSave();renderTpl()};
+$("tpLg").checked=S.tplLg;$("tpLg").onchange=()=>{S.tplLg=$("tpLg").checked;keep();all()};
+$("tpFile").onclick=()=>$("tpF").click();$("tpF").onchange=()=>{const f=$("tpF").files[0];$("tpF").value="";if(f)openImg(f)};
+
+/* ---------- 從圖片加入標準圖 ---------- */
+let TG=null; // {cv 原圖, d 像素, W,H, x0,x1 範圍, L 自動描的線, P 手動點, bw}
+TCOL.forEach((x,i)=>$("tgCol").add(new Option(x[0],i)));
+async function openImg(f){if(!f.type.startsWith("image/")){toast("請選圖片檔");return}let b;try{b=await createImageBitmap(f)}catch{toast("這張圖片打不開");return}
+  const z=Math.min(1,2400/b.width,1600/b.height),W=Math.round(b.width*z),H=Math.round(b.height*z);if(W<100||H<60){toast("圖片太小");return}const cv=el("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  // 顏色組合：三種顏色都出現最多欄的那組
+  const sc=TCOL.map(([,c])=>Math.min(...c.map(h=>{const[R,G,B]=rgb(h);let n=0;for(let i=0;i<W;i+=2)for(let y=0;y<H;y++){const p=(y*W+i)*4;if(Math.hypot(d[p]-R,d[p+1]-G,d[p+2]-B)<60){n++;break}}return n})));
+  const ci=sc.indexOf(Math.max(...sc));$("tgCol").value=ci;TG={cv,d,W,H,x0:0,x1:ci===1&&W/H>3?Math.round(W/3):W-1,L:[[],[],[]],P:[[],[],[]],bw:0,nEdit:false};
+  $("tgName").value=f.name.replace(/\.[^.]+$/,"").slice(0,40);$("tgTool").value="r";if(!$("tg").open)$("tg").showModal();tgTrace(true)}
+function tgTrace(first){const g=TG,c=traceAll(g.d,g.W,g.H,g.x0,g.x1,TCOL[+$("tgCol").value][1]);g.L=c;
+  if(first&&c.every(l=>l.length>20)){const a=Math.max(...c.map(l=>l[0][0])),b=Math.min(...c.map(l=>l.at(-1)[0]));if(b-a>40){g.x0=a;g.x1=b}}
+  if(first)g.bw=barWidth(g.d,g.W,g.H,g.x0,g.x1);tgN();tgDraw()}
+const tgN=()=>{const g=TG;if(!g.nEdit)$("tgBars").value=g.bw?Math.min(300,Math.max(20,Math.round((g.x1-g.x0)/g.bw)+1)):60;$("tgHint").textContent=g.bw?"根數是從成交量柱估的，範圍改變會跟著更新，不對可以自己改。":"看不出根數，請自己填框內大約有幾根 K 棒。"};
+const tgLine=k=>TG.P[k].length>1?[...TG.P[k]].sort((a,b)=>a[0]-b[0]):TG.L[k];
+const tgBad=()=>[0,1,2].filter(k=>{const l=tgLine(k),w=TG.x1-TG.x0;return l.length<2||l[0][0]>TG.x0+w*.06||l.at(-1)[0]<TG.x1-w*.06});
+function tgDraw(){const g=TG,c=$("tgCv"),z=c.width/g.W;c.height=Math.round(g.H*z);const x=c.getContext("2d");x.drawImage(g.cv,0,0,c.width,c.height);x.fillStyle="#000a";x.fillRect(0,0,g.x0*z,c.height);x.fillRect(g.x1*z,0,c.width,c.height);
+  x.fillStyle="#ffd54a";for(const v of[g.x0,g.x1])x.fillRect(v*z-1.5,0,3,c.height);
+  [0,1,2].forEach(k=>{const l=tgLine(k);x.lineWidth=5;x.strokeStyle=["#7dff8a99","#ff9b9b99","#8fb4ff99"][k];x.beginPath();for(const p of l)x.lineTo(p[0]*z,p[1]*z);x.save();const q=new Path2D();q.rect(g.x0*z,0,(g.x1-g.x0)*z,c.height);x.clip(q);x.stroke();x.restore();x.fillStyle="#fff";for(const p of g.P[k])x.fillRect(p[0]*z-3,p[1]*z-3,6,6)});
+  const b=tgBad(),n=["MA30","MA45","MA60"];$("tgMsg").textContent=b.length?`框內的 ${b.map(k=>n[k]).join("、")} 沒有描完整。換顏色組合，或把工具切到「描 ${n[b[0]]}」沿著線點幾下。`:"三條均線都描到了。粗線要貼著原圖的均線，沒貼到就手動描。";$("tgOk").disabled=!!b.length}
+{const c=$("tgCv");let drag=null;const X=e=>{const r=c.getBoundingClientRect();return[Math.min(TG.W-1,Math.max(0,Math.round((e.clientX-r.left)/r.width*TG.W))),Math.min(TG.H-1,Math.max(0,(e.clientY-r.top)/r.height*TG.H))]};
+  c.onpointerdown=e=>{const[x,y]=X(e),t=$("tgTool").value;if(t!=="r"){TG.P[+t].push([x,y]);tgDraw();return}c.setPointerCapture(e.pointerId);const m=12*TG.W/c.clientWidth;drag=Math.abs(x-TG.x0)<m?"x0":Math.abs(x-TG.x1)<m?"x1":{s:x}};
+  c.onpointermove=e=>{if(!drag)return;const[x]=X(e);if(drag==="x0")TG.x0=Math.min(x,TG.x1-30);else if(drag==="x1")TG.x1=Math.max(x,TG.x0+30);else if(Math.abs(x-drag.s)>30){TG.x0=Math.min(x,drag.s);TG.x1=Math.max(x,drag.s)}else return;tgN();tgDraw()};
+  c.onpointerup=c.onpointercancel=()=>{if(drag){drag=null;tgTrace()}}}
+$("tgCol").onchange=()=>tgTrace();$("tgBars").oninput=()=>{TG.nEdit=true};
+$("tgClr").onclick=()=>{const t=$("tgTool").value;if(t==="r")TG.P=[[],[],[]];else TG.P[+t]=[];tgDraw()};
+$("tgNo").onclick=()=>$("tg").close();$("tg").onclose=()=>{TG=null};
+$("tgF").onsubmit=e=>{e.preventDefault();const n=Math.round(+$("tgBars").value),g=TG;if(!(n>=20&&n<=300)){toast("根數請輸入 20 到 300");return}if(tgBad().length)return;
+  const m=[0,1,2].map(k=>{const l=tgLine(k);return Array.from({length:60},(_,i)=>-lineAt(l,g.x0+(g.x1-g.x0)*i/59))}),t=el("canvas"),z=Math.min(1,640/g.W);t.width=g.W*z;t.height=g.H*z;t.getContext("2d").drawImage(g.cv,0,0,t.width,t.height);
+  if(tplAdd({name:$("tgName").value.trim()||"未命名",n,m:joint(m).map(a=>a.map(x=>+x.toFixed(4))),img:t.toDataURL("image/jpeg",.7)}))$("tg").close()};
+addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files"))e.preventDefault()});
+addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(!$("pd").open&&!$("ask").open)openImg(f)});
+addEventListener("paste",e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/"));if(f&&!$("pd").open&&!$("ask").open){e.preventDefault();openImg(f)}});
+setInterval(()=>{tplUpd();for(const c of charts)c.best=S.tplLg&&c.ind?tplBest(c):null},1500);
+
+/* ---------- 備份 ---------- */
+$("exp").onclick=()=>dl(new Blob([JSON.stringify({app:"kanpan",settings:S,draws,alerts,tpls})],{type:"application/json"}),`看盤備份_${fdate(Date.now()).slice(0,10).replace(/\//g,"")}.json`);
+$("imp").onclick=()=>$("impF").click();
+$("impF").onchange=async()=>{const f=$("impF").files[0];$("impF").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=="kanpan"||typeof d.settings!=="object"||typeof d.draws!=="object"||!Array.isArray(d.alerts))throw 0;if(!confirm("匯入會取代目前的設定、畫線和警報，要繼續嗎？"))return;save("settings",d.settings);save("draws",d.draws);save("alerts",d.alerts);if(Array.isArray(d.tpls))save("tpls",d.tpls);location.reload()}catch{toast("這不是看盤程式的備份檔")}};
+
+setInterval(()=>{$("clock").textContent=fdate(Date.now()).slice(11)+":"+pad(new Date().getSeconds())+" UTC+8";if(!RP)all()},1000);
+
+// 同時開兩個視窗時，同步畫線與警報，避免互相覆蓋
+addEventListener("storage",e=>{if(e.key==="kp_draws"){draws=load("draws",{});undo.length=0;redo=[];miniKey="";all()}else if(e.key==="kp_alerts"){alerts=load("alerts",[]);renderAlerts();all()}else if(e.key==="kp_tpls"){tpls=tplLoad();if(S.tab==="tpl")renderTpl()}});
 
 /* ---------- 啟動 ---------- */
-colors();$("sort").value=S.sort;build();setTool("cursor");tab(S.tab);renderAlerts();loadInfo();tickWS();
+colors();$("sort").value=S.sort;build();setTool("cursor");tab(S.tab);renderAlerts();rpUI();loadInfo();tickWS();
 setInterval(()=>{charts.forEach(c=>c.poll());const live=Date.now()-tLast<20000;if(tLast)$("status").textContent=live?"即時":"行情延遲，重新連線中";if(!live&&Object.keys(info).length)pullTicks();
-  const c=cur();if(c.bars.length)document.title=`${fp(c.bars.at(-1).c,c.s)} ${nm(c.s)} ${c.tf}`;if(S.tab==="plan")checks()},3000);
+  const c=cur();if(c.bars.length)document.title=`${fp(c.bars.at(-1).c,c.s)} ${nm(c.s)} ${tfN(c.tf)}`;if(S.tab==="plan")checks()},3000);
 setInterval(()=>{if(S.tab==="list"&&!$("list").matches(":hover"))renderList()},10000);
 </script>
 </body>
